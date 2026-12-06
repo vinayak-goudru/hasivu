@@ -40,7 +40,7 @@ export function Navbar() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/logo.jpg"
-            alt="Hasuvu Logo"
+            alt="Hasivu Logo"
             className="h-10 w-10 rounded-xl object-cover shadow-sm"
           />
           <div>

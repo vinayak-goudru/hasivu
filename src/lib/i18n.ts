@@ -2,13 +2,13 @@ export type Lang = "en" | "kn";
 
 export const translations = {
   en: {
-    brandName: "Hasuvu",
+    brandName: "Hasivu",
     brandTagline: "Safe Surplus Food Redistribution",
     heroTitle: "Save Surplus Food. Nourish Verified Communities.",
     heroSubtitle:
       "Connecting restaurants, hostels, events, and supermarkets with verified NGOs, shelters, and trained volunteers — safely and transparently.",
     safetyNotice:
-      "Safety Promise: Hasuvu coordinates donations; donors remain responsible for food hygiene and accurate preparation details until handover.",
+      "Safety Promise: Hasivu coordinates donations; donors remain responsible for food hygiene and accurate preparation details until handover.",
     getStarted: "Donate or Receive Food",
     browseFood: "Explore Live Impact",
     login: "Sign In",
@@ -68,7 +68,7 @@ export const translations = {
     activate: "Activate",
   },
   kn: {
-    brandName: "ಹಸಿವು (Hasuvu)",
+    brandName: "ಹಸಿವು (Hasivu)",
     brandTagline: "ಸುರಕ್ಷಿತ ಹೆಚ್ಚುವರಿ ಆಹಾರ ವಿತರಣಾ ವೇದಿಕೆ",
     heroTitle: "ಹೆಚ್ಚುವರಿ ಆಹಾರವನ್ನು ಉಳಿಸಿ. ಅಗತ್ಯವಿರುವವರಿಗೆ ತಲುಪಿಸಿ.",
     heroSubtitle:
