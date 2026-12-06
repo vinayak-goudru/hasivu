@@ -1,0 +1,316 @@
+"use client";
+
+import React, { useEffect, useState, useCallback } from "react";
+import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
+import { AlertTriangle, CheckCircle2, MapPin, ShieldCheck } from "lucide-react";
+import { useApp } from "@/components/AppProvider";
+
+const FoodMap = dynamic(() => import("@/components/FoodMap"), { ssr: false });
+
+interface PublicListing {
+  id: string;
+  title: string;
+  category: string;
+  dietaryType: string;
+  quantityKg: number;
+  totalPortions: number;
+  remainingPortions: number;
+  collectBefore: string;
+  storageCondition: string;
+  allergens: string;
+  areaName: string;
+  exactAddress: string | null;
+  latitude: number;
+  longitude: number;
+  distanceKm: number | null;
+  donor: {
+    name: string;
+    organisation?: { organisationName: string; verificationStatus: string } | null;
+  };
+}
+
+interface MyRequest {
+  id: string;
+  requestedPortions: number;
+  pickupWindow: string;
+  status: string;
+  listing: {
+    id: string;
+    title: string;
+    areaName: string;
+    exactAddress: string | null;
+    donor: { name: string; phone: string };
+  };
+  pickup?: {
+    id: string;
+    status: string;
+    volunteer?: { name: string; phone: string } | null;
+  } | null;
+}
+
+export default function RecipientDashboard() {
+  const { user, loadingUser, t } = useApp();
+  const router = useRouter();
+  const [listings, setListings] = useState<PublicListing[]>([]);
+  const [myRequests, setMyRequests] = useState<MyRequest[]>([]);
+  const [category, setCategory] = useState("ALL");
+  const [dietaryType, setDietaryType] = useState("ALL");
+  const [portionInputs, setPortionInputs] = useState<Record<string, string>>({});
+  const [msg, setMsg] = useState("");
+  const [err, setErr] = useState("");
+
+  const loadData = useCallback(async () => {
+    const params = new URLSearchParams({
+      category,
+      dietaryType,
+      lat: "12.9784",
+      lng: "77.6408",
+    });
+    const [lRes, rRes] = await Promise.all([
+      fetch(`/api/listings?${params.toString()}`),
+      fetch("/api/requests"),
+    ]);
+    if (lRes.ok) {
+      const ld = await lRes.json();
+      setListings(ld.listings || []);
+    }
+    if (rRes.ok) {
+      const rd = await rRes.json();
+      setMyRequests(rd.requests || []);
+    }
+  }, [category, dietaryType]);
+
+  useEffect(() => {
+    if (!loadingUser && (!user || (user.role !== "RECIPIENT" && user.role !== "ADMIN"))) {
+      router.push("/login");
+    } else if (user) {
+      const id = setTimeout(() => {
+        void loadData();
+      }, 0);
+      return () => clearTimeout(id);
+    }
+  }, [user, loadingUser, router, loadData]);
+
+  const handleRequest = async (listing: PublicListing) => {
+    setMsg("");
+    setErr("");
+    const portions = Number(portionInputs[listing.id] || listing.remainingPortions);
+    const res = await fetch("/api/requests", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        listingId: listing.id,
+        requestedPortions: portions,
+        pickupWindow: "Within 60 mins",
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setErr(data.error || "Failed to request");
+      return;
+    }
+    setMsg(`Requested ${portions} portions of "${listing.title}"!`);
+    loadData();
+  };
+
+  const handleConfirmDelivery = async (pickupId: string) => {
+    const res = await fetch(`/api/pickups/${pickupId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "DELIVER" }),
+    });
+    if (res.ok) {
+      setMsg("Delivery confirmed! Impact metrics updated.");
+      loadData();
+    }
+  };
+
+  const handleReport = async (listingId: string) => {
+    const notes = window.prompt("Describe the food-safety or quantity issue:");
+    if (!notes) return;
+    const res = await fetch("/api/reports", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ listingId, issueType: "UNSAFE_FOOD", notes }),
+    });
+    if (res.ok) setMsg("Safety report submitted to admin team.");
+  };
+
+  if (loadingUser || !user) return <div className="p-8 text-center text-sm">Loading...</div>;
+
+  const isVerified = user.organisation?.verificationStatus === "VERIFIED";
+
+  return (
+    <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">
+            {t.RECIPIENT} {t.dashboard}
+          </h1>
+          <p className="text-sm text-slate-600">
+            {user.organisation?.organisationName || user.name}
+          </p>
+        </div>
+
+        <div
+          className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold ${
+            isVerified
+              ? "bg-emerald-100 text-emerald-800"
+              : "bg-amber-100 text-amber-900"
+          }`}
+        >
+          <ShieldCheck className="h-4 w-4" />
+          Verification: {user.organisation?.verificationStatus || "PENDING"}
+        </div>
+      </div>
+
+      {!isVerified && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
+          Your organisation is pending admin verification. You can browse listings, and requesting
+          food unlocks as soon as an admin approves your documents.
+        </div>
+      )}
+
+      {msg && (
+        <div className="rounded-xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
+          {msg}
+        </div>
+      )}
+      {err && (
+        <div className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{err}</div>
+      )}
+
+      {/* Map Discovery */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-5">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-bold text-slate-900">{t.nearbyFood}</h2>
+          <div className="flex gap-2">
+            <select
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+            >
+              <option value="ALL">All Categories</option>
+              <option value="COOKED_MEAL">Cooked Meal</option>
+              <option value="BAKERY">Bakery</option>
+              <option value="PRODUCE">Produce</option>
+              <option value="PACKAGED">Packaged</option>
+            </select>
+            <select
+              value={dietaryType}
+              onChange={(e) => setDietaryType(e.target.value)}
+              className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+            >
+              <option value="ALL">All Dietary</option>
+              <option value="VEG">Veg</option>
+              <option value="VEGAN">Vegan</option>
+              <option value="NON_VEG">Non-Veg</option>
+            </select>
+          </div>
+        </div>
+
+        <FoodMap listings={listings} />
+
+        <div className="mt-5 grid gap-4 md:grid-cols-2">
+          {listings.length === 0 ? (
+            <p className="text-sm text-slate-500">No matching surplus listings available right now.</p>
+          ) : (
+            listings.map((l) => (
+              <div key={l.id} className="rounded-xl border border-slate-200 p-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 className="font-bold text-slate-900">{l.title}</h3>
+                    <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-500">
+                      <MapPin className="h-3.5 w-3.5 text-emerald-600" />
+                      {l.areaName} {l.distanceKm !== null ? `(~${l.distanceKm} km)` : ""}
+                    </p>
+                  </div>
+                  <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
+                    {l.remainingPortions} portions
+                  </span>
+                </div>
+
+                <div className="mt-2 flex flex-wrap gap-2 text-[11px] text-slate-600">
+                  <span className="rounded bg-slate-100 px-2 py-0.5">{l.dietaryType}</span>
+                  <span className="rounded bg-slate-100 px-2 py-0.5">Storage: {l.storageCondition}</span>
+                  <span className="rounded bg-amber-50 px-2 py-0.5 text-amber-900">
+                    Allergens: {l.allergens}
+                  </span>
+                </div>
+
+                <div className="mt-3 flex items-center gap-2">
+                  <input
+                    type="number"
+                    min={1}
+                    max={l.remainingPortions}
+                    value={portionInputs[l.id] ?? String(l.remainingPortions)}
+                    onChange={(e) =>
+                      setPortionInputs((p) => ({ ...p, [l.id]: e.target.value }))
+                    }
+                    className="w-20 rounded-lg border border-slate-300 px-2 py-1.5 text-xs"
+                  />
+                  <button
+                    disabled={!isVerified}
+                    onClick={() => handleRequest(l)}
+                    className="flex-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-40"
+                  >
+                    {t.requestFood}
+                  </button>
+                  <button
+                    onClick={() => handleReport(l.id)}
+                    className="rounded-lg border border-slate-200 p-1.5 text-slate-500 hover:bg-red-50 hover:text-red-600"
+                    title={t.reportIssue}
+                  >
+                    <AlertTriangle className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      </section>
+
+      {/* My Requests */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-6">
+        <h2 className="text-lg font-bold text-slate-900">{t.myRequests}</h2>
+        <div className="mt-4 space-y-3">
+          {myRequests.length === 0 ? (
+            <p className="text-sm text-slate-500">You have not requested any donations yet.</p>
+          ) : (
+            myRequests.map((r) => (
+              <div
+                key={r.id}
+                className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4"
+              >
+                <div>
+                  <p className="text-sm font-bold text-slate-900">
+                    {r.listing.title} ({r.requestedPortions} portions)
+                  </p>
+                  <p className="mt-0.5 text-xs text-slate-600">
+                    Status: <strong>{r.status}</strong> • Pickup: {r.pickup?.status || "N/A"}
+                  </p>
+                  {r.listing.exactAddress && (
+                    <p className="mt-1 text-xs font-semibold text-emerald-800">
+                      Exact Address: {r.listing.exactAddress} • Donor: {r.listing.donor.phone}
+                    </p>
+                  )}
+                </div>
+
+                {r.pickup && r.pickup.status !== "DELIVERED" && r.status === "ACCEPTED" && (
+                  <button
+                    onClick={() => handleConfirmDelivery(r.pickup!.id)}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                  >
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    {t.confirmDelivery}
+                  </button>
+                )}
+              </div>
+            ))
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}

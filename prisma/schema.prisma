@@ -1,0 +1,145 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  phone        String
+  email        String   @unique
+  passwordHash String
+  role         String   @default("DONOR") // DONOR | RECIPIENT | VOLUNTEER | ADMIN
+  status       String   @default("ACTIVE") // ACTIVE | SUSPENDED
+  createdAt    DateTime @default(now())
+
+  organisation  Organisation?
+  listings      FoodListing[]
+  requests      DonationRequest[]
+  pickups       Pickup[]
+  reports       Report[]
+  notifications Notification[]
+  auditLogs     AuditLog[]
+}
+
+model Organisation {
+  id                 String    @id @default(cuid())
+  userId             String    @unique
+  organisationName   String
+  type               String    // NGO | SHELTER | COMMUNITY_KITCHEN | RESTAURANT | HOTEL | HOSTEL | EVENT
+  address            String
+  areaName           String
+  capacityPortions   Int       @default(50)
+  verificationStatus String    @default("PENDING") // PENDING | VERIFIED | REJECTED
+  documentsRef       String?
+  verifiedBy         String?
+  verifiedAt         DateTime?
+  createdAt          DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model FoodListing {
+  id                       String   @id @default(cuid())
+  donorId                  String
+  title                    String
+  category                 String   // COOKED_MEAL | BAKERY | PRODUCE | PACKAGED
+  dietaryType              String   @default("VEG") // VEG | NON_VEG | VEGAN
+  quantityKg               Float
+  totalPortions            Int
+  remainingPortions        Int
+  preparedAt               DateTime
+  collectBefore            DateTime
+  storageCondition         String   // HOT | CHILLED | AMBIENT
+  allergens                String   @default("None declared")
+  dietaryNotes             String?
+  safetyChecklistConfirmed Boolean  @default(false)
+  photoUrl                 String?
+  areaName                 String
+  exactAddress             String
+  latitude                 Float
+  longitude                Float
+  status                   String   @default("AVAILABLE") // AVAILABLE | PARTIALLY_CLAIMED | CLAIMED | EXPIRED | CANCELLED | REJECTED
+  createdAt                DateTime @default(now())
+
+  donor    User              @relation(fields: [donorId], references: [id], onDelete: Cascade)
+  requests DonationRequest[]
+  reports  Report[]
+}
+
+model DonationRequest {
+  id                String    @id @default(cuid())
+  listingId         String
+  recipientId       String
+  requestedPortions Int
+  pickupWindow      String
+  notes             String?
+  status            String    @default("PENDING") // PENDING | ACCEPTED | REJECTED | CANCELLED | COMPLETED
+  requestedAt       DateTime  @default(now())
+  respondedAt       DateTime?
+
+  listing   FoodListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  recipient User        @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+  pickup    Pickup?
+}
+
+model Pickup {
+  id              String    @id @default(cuid())
+  requestId       String    @unique
+  volunteerId     String?
+  pickupWindow    String
+  handoverOtpHash String
+  handoverOtpCode String
+  collectedAt     DateTime?
+  deliveredAt     DateTime?
+  status          String    @default("SCHEDULED") // SCHEDULED | PICKED_UP | DELIVERED | FAILED
+  issueNotes      String?
+  createdAt       DateTime  @default(now())
+
+  request   DonationRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  volunteer User?           @relation(fields: [volunteerId], references: [id], onDelete: SetNull)
+}
+
+model Report {
+  id               String   @id @default(cuid())
+  reporterId       String
+  listingId        String
+  issueType        String   // UNSAFE_FOOD | SPOILED | WRONG_QUANTITY | NO_SHOW | OTHER
+  notes            String
+  resolutionStatus String   @default("OPEN") // OPEN | INVESTIGATING | RESOLVED | DISMISSED
+  resolvedBy       String?
+  createdAt        DateTime @default(now())
+
+  reporter User        @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  listing  FoodListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+}
+
+model Notification {
+  id             String   @id @default(cuid())
+  userId         String
+  channel        String   @default("IN_APP")
+  messageType    String
+  title          String
+  body           String
+  isRead         Boolean  @default(false)
+  deliveryStatus String   @default("SENT")
+  createdAt      DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String
+  action     String
+  entityType String
+  entityId   String
+  details    String?
+  timestamp  DateTime @default(now())
+
+  actor User @relation(fields: [actorId], references: [id], onDelete: Cascade)
+}
