@@ -66,17 +66,18 @@ export async function findOne<T>(
   return list[0] ?? null;
 }
 
-export async function createRecord<T extends Record<string, unknown>>(
+export async function createRecord<T extends object>(
   colName: string,
   data: T,
   customId?: string
 ): Promise<T & { id: string }> {
   const db = getDb();
+  const payload = data as Record<string, unknown>;
   if (customId) {
-    await setDoc(doc(db, colName, customId), data);
+    await setDoc(doc(db, colName, customId), payload);
     return { id: customId, ...data };
   }
-  const ref = await addDoc(collection(db, colName), data);
+  const ref = await addDoc(collection(db, colName), payload);
   return { id: ref.id, ...data };
 }
 
