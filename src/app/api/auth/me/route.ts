@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAuthenticatedUser } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { DbNotification, findByField } from "@/lib/firestore-db";
 
 export async function GET() {
   const user = await getAuthenticatedUser();
@@ -8,11 +8,10 @@ export async function GET() {
     return NextResponse.json({ user: null });
   }
 
-  const notifications = await prisma.notification.findMany({
-    where: { userId: user.id },
-    orderBy: { createdAt: "desc" },
-    take: 15,
-  });
+  const allNotifs = await findByField<DbNotification>("notifications", "userId", "==", user.id);
+  const notifications = allNotifs
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .slice(0, 15);
 
   return NextResponse.json({
     user,

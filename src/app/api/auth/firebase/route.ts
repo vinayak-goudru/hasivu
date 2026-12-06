@@ -1,8 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
-import { createSessionCookie, hashPassword, logAudit, UserRole } from "@/lib/auth";
+import { createSessionCookie, hashPassword, logAudit, notifyUser, UserRole } from "@/lib/auth";
 import { verifyFirebaseIdToken } from "@/lib/firebase/server";
 import { safeServerError } from "@/lib/error-handler";
+import {
+  createRecord,
+  DbOrganisation,
+  DbUser,
+  findByField,
+  findOne,
+} from "@/lib/firestore-db";
 
 export async function POST(req: NextRequest) {
   try {
@@ -34,19 +40,18 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    let user = await prisma.user.findUnique({
-      where: { email: firebaseUser.email },
-      include: { organisation: true },
-    });
+    let user = await findOne<DbUser>("users", "email", firebaseUser.email);
+    let organisation: (DbOrganisation & { id: string }) | null = null;
 
-    if (user && user.status === "SUSPENDED") {
-      return NextResponse.json(
-        { error: "This account is currently unavailable. Please contact support." },
-        { status: 403 }
-      );
-    }
-
-    if (!user) {
+    if (user) {
+      if (user.status === "SUSPENDED") {
+        return NextResponse.json(
+          { error: "This account is currently unavailable. Please contact support." },
+          { status: 403 }
+        );
+      }
+      organisation = await findOne<DbOrganisation>("organisations", "userId", user.id);
+    } else {
       const allowedRoles: UserRole[] = ["DONOR", "RECIPIENT", "VOLUNTEER"];
       const safeRole: UserRole = allowedRoles.includes(role) ? role : "DONOR";
 
@@ -57,32 +62,49 @@ export async function POST(req: NextRequest) {
         );
       }
 
+      const now = new Date().toISOString();
       const randomHash = await hashPassword(`${firebaseUser.uid}-${Date.now()}`);
-      user = await prisma.user.create({
-        data: {
+      user = await createRecord<DbUser>(
+        "users",
+        {
           name: (name || firebaseUser.name || "Hasuvu User").trim(),
           email: firebaseUser.email,
           phone: (phone || "Not provided").trim(),
           passwordHash: randomHash,
           role: safeRole,
           status: "ACTIVE",
-          ...(organisationName
-            ? {
-                organisation: {
-                  create: {
-                    organisationName: String(organisationName).trim(),
-                    type: organisationType || (safeRole === "RECIPIENT" ? "NGO" : "RESTAURANT"),
-                    address: String(address || "").trim(),
-                    areaName: String(areaName || "Bengaluru").trim(),
-                    verificationStatus: safeRole === "RECIPIENT" ? "PENDING" : "VERIFIED",
-                    documentsRef: documentsRef ? String(documentsRef).trim() : null,
-                  },
-                },
-              }
-            : {}),
+          createdAt: now,
         },
-        include: { organisation: true },
-      });
+        firebaseUser.uid
+      );
+
+      if (organisationName) {
+        organisation = await createRecord<DbOrganisation>("organisations", {
+          userId: user.id,
+          organisationName: String(organisationName).trim(),
+          type: organisationType || (safeRole === "RECIPIENT" ? "NGO" : "RESTAURANT"),
+          address: String(address || "").trim(),
+          areaName: String(areaName || "Bengaluru").trim(),
+          capacityPortions: 50,
+          verificationStatus: safeRole === "RECIPIENT" ? "PENDING" : "VERIFIED",
+          documentsRef: documentsRef ? String(documentsRef).trim() : null,
+          createdAt: now,
+        });
+      }
+
+      if (safeRole === "RECIPIENT") {
+        const admins = await findByField<DbUser>("users", "role", "==", "ADMIN");
+        await Promise.all(
+          admins.map((a) =>
+            notifyUser(
+              a.id,
+              "VERIFICATION_PENDING",
+              "New NGO Verification Required",
+              `${organisationName} (${user!.name}) registered and awaits document review.`
+            )
+          )
+        );
+      }
 
       await logAudit(user.id, "FIREBASE_USER_REGISTERED", "USER", user.id, `Role: ${safeRole}`);
     }
@@ -101,7 +123,7 @@ export async function POST(req: NextRequest) {
         email: user.email,
         phone: user.phone,
         role: user.role,
-        organisation: user.organisation,
+        organisation,
       },
     });
   } catch (err) {

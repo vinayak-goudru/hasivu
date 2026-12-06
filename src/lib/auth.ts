@@ -1,7 +1,15 @@
 import bcrypt from "bcryptjs";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
-import { prisma } from "./prisma";
+import {
+  createRecord,
+  DbAuditLog,
+  DbNotification,
+  DbOrganisation,
+  DbUser,
+  findOne,
+  getById,
+} from "./firestore-db";
 
 export type UserRole = "DONOR" | "RECIPIENT" | "VOLUNTEER" | "ADMIN";
 
@@ -82,24 +90,22 @@ export async function getAuthenticatedUser() {
   const session = await getSession();
   if (!session) return null;
 
-  const user = await prisma.user.findUnique({
-    where: { id: session.userId },
-    select: {
-      id: true,
-      name: true,
-      email: true,
-      phone: true,
-      role: true,
-      status: true,
-      organisation: true,
-    },
-  });
-
+  const user = await getById<DbUser>("users", session.userId);
   if (!user || user.status === "SUSPENDED") {
     return null;
   }
 
-  return user;
+  const organisation = await findOne<DbOrganisation>("organisations", "userId", user.id);
+
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    phone: user.phone,
+    role: user.role,
+    status: user.status,
+    organisation,
+  };
 }
 
 export async function logAudit(
@@ -109,8 +115,13 @@ export async function logAudit(
   entityId: string,
   details?: string
 ) {
-  await prisma.auditLog.create({
-    data: { actorId, action, entityType, entityId, details },
+  await createRecord<DbAuditLog>("audit_logs", {
+    actorId,
+    action,
+    entityType,
+    entityId,
+    details: details ?? null,
+    timestamp: new Date().toISOString(),
   });
 }
 
@@ -120,7 +131,14 @@ export async function notifyUser(
   title: string,
   body: string
 ) {
-  await prisma.notification.create({
-    data: { userId, messageType, title, body, channel: "IN_APP", deliveryStatus: "SENT" },
+  await createRecord<DbNotification>("notifications", {
+    userId,
+    messageType,
+    title,
+    body,
+    channel: "IN_APP",
+    isRead: false,
+    deliveryStatus: "SENT",
+    createdAt: new Date().toISOString(),
   });
 }

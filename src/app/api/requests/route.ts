@@ -1,74 +1,130 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
 import { getAuthenticatedUser, logAudit, notifyUser } from "@/lib/auth";
+import { safeServerError } from "@/lib/error-handler";
+import {
+  createRecord,
+  DbDonationRequest,
+  DbFoodListing,
+  DbOrganisation,
+  DbPickup,
+  DbUser,
+  findByField,
+  getAll,
+  getById,
+} from "@/lib/firestore-db";
 
 export async function GET() {
-  const user = await getAuthenticatedUser();
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  try {
+    const user = await getAuthenticatedUser();
+    if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  if (user.role === "RECIPIENT") {
-    const requests = await prisma.donationRequest.findMany({
-      where: { recipientId: user.id },
-      orderBy: { requestedAt: "desc" },
-      include: {
-        listing: {
-          include: {
-            donor: { select: { name: true, phone: true } },
-          },
-        },
-        pickup: {
-          select: {
-            id: true,
-            status: true,
-            pickupWindow: true,
-            collectedAt: true,
-            deliveredAt: true,
-            volunteer: { select: { name: true, phone: true } },
-          },
-        },
-      },
-    });
+    const [allRequests, allListings, allUsers, allOrgs, allPickups] = await Promise.all([
+      getAll<DbDonationRequest>("donation_requests"),
+      getAll<DbFoodListing>("food_listings"),
+      getAll<DbUser>("users"),
+      getAll<DbOrganisation>("organisations"),
+      getAll<DbPickup>("pickups"),
+    ]);
 
-    const sanitized = requests.map((r) => ({
-      ...r,
-      listing: {
-        ...r.listing,
-        exactAddress:
-          r.status === "ACCEPTED" || r.status === "COMPLETED" ? r.listing.exactAddress : null,
-      },
-    }));
+    const listingMap = new Map(allListings.map((l) => [l.id, l]));
+    const userMap = new Map(allUsers.map((u) => [u.id, u]));
+    const orgByUser = new Map(allOrgs.map((o) => [o.userId, o]));
+    const pickupByReq = new Map(allPickups.map((p) => [p.requestId, p]));
 
-    return NextResponse.json({ requests: sanitized });
+    if (user.role === "RECIPIENT") {
+      const requests = allRequests
+        .filter((r) => r.recipientId === user.id)
+        .sort((a, b) => b.requestedAt.localeCompare(a.requestedAt))
+        .map((r) => {
+          const listing = listingMap.get(r.listingId);
+          const donor = listing ? userMap.get(listing.donorId) : null;
+          const p = pickupByReq.get(r.id);
+          const vol = p?.volunteerId ? userMap.get(p.volunteerId) : null;
+
+          return {
+            ...r,
+            listing: listing
+              ? {
+                  ...listing,
+                  exactAddress:
+                    r.status === "ACCEPTED" || r.status === "COMPLETED"
+                      ? listing.exactAddress
+                      : null,
+                  donor: { name: donor?.name || "Food Donor", phone: donor?.phone || "" },
+                }
+              : null,
+            pickup: p
+              ? {
+                  id: p.id,
+                  status: p.status,
+                  pickupWindow: p.pickupWindow,
+                  collectedAt: p.collectedAt,
+                  deliveredAt: p.deliveredAt,
+                  volunteer: vol ? { name: vol.name, phone: vol.phone } : null,
+                }
+              : null,
+          };
+        });
+
+      return NextResponse.json({ requests });
+    }
+
+    if (user.role === "DONOR") {
+      const requests = allRequests
+        .filter((r) => listingMap.get(r.listingId)?.donorId === user.id)
+        .sort((a, b) => b.requestedAt.localeCompare(a.requestedAt))
+        .map((r) => {
+          const listing = listingMap.get(r.listingId);
+          const rec = userMap.get(r.recipientId);
+          const recOrg = orgByUser.get(r.recipientId);
+          const p = pickupByReq.get(r.id);
+          const vol = p?.volunteerId ? userMap.get(p.volunteerId) : null;
+
+          return {
+            ...r,
+            listing: listing
+              ? {
+                  id: listing.id,
+                  title: listing.title,
+                  remainingPortions: listing.remainingPortions,
+                }
+              : null,
+            recipient: rec
+              ? {
+                  id: rec.id,
+                  name: rec.name,
+                  phone: rec.phone,
+                  organisation: recOrg
+                    ? {
+                        organisationName: recOrg.organisationName,
+                        verificationStatus: recOrg.verificationStatus,
+                        areaName: recOrg.areaName,
+                      }
+                    : null,
+                }
+              : null,
+            pickup: p
+              ? {
+                  id: p.id,
+                  status: p.status,
+                  handoverOtpCode: p.handoverOtpCode,
+                  volunteer: vol ? { name: vol.name, phone: vol.phone } : null,
+                }
+              : null,
+          };
+        });
+
+      return NextResponse.json({ requests });
+    }
+
+    return NextResponse.json({ requests: [] });
+  } catch (err) {
+    return safeServerError(
+      "GET /api/requests",
+      err,
+      "Unable to load requests right now."
+    );
   }
-
-  if (user.role === "DONOR") {
-    const requests = await prisma.donationRequest.findMany({
-      where: { listing: { donorId: user.id } },
-      orderBy: { requestedAt: "desc" },
-      include: {
-        listing: { select: { id: true, title: true, remainingPortions: true } },
-        recipient: {
-          select: {
-            id: true,
-            name: true,
-            phone: true,
-            organisation: { select: { organisationName: true, verificationStatus: true, areaName: true } },
-          },
-        },
-        pickup: {
-          select: {
-            id: true,
-            status: true,
-            handoverOtpCode: true,
-            volunteer: { select: { name: true, phone: true } },
-          },
-        },
-      },
-    });
-    return NextResponse.json({ requests });
-  }
-
-  return NextResponse.json({ requests: [] });
 }
 
 export async function POST(req: NextRequest) {
@@ -76,7 +132,10 @@ export async function POST(req: NextRequest) {
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   if (user.role !== "RECIPIENT") {
-    return NextResponse.json({ error: "Only NGO/Recipient accounts can request food." }, { status: 403 });
+    return NextResponse.json(
+      { error: "Only NGO/Recipient accounts can request food." },
+      { status: 403 }
+    );
   }
 
   if (!user.organisation || user.organisation.verificationStatus !== "VERIFIED") {
@@ -91,15 +150,18 @@ export async function POST(req: NextRequest) {
     const portions = Number(requestedPortions);
 
     if (!listingId || !portions || portions <= 0) {
-      return NextResponse.json({ error: "Valid listing and portion count required." }, { status: 400 });
+      return NextResponse.json(
+        { error: "Valid listing and portion count required." },
+        { status: 400 }
+      );
     }
 
-    const listing = await prisma.foodListing.findUnique({ where: { id: listingId } });
+    const listing = await getById<DbFoodListing>("food_listings", listingId);
     if (!listing) return NextResponse.json({ error: "Listing not found." }, { status: 404 });
 
     if (
       (listing.status !== "AVAILABLE" && listing.status !== "PARTIALLY_CLAIMED") ||
-      listing.collectBefore <= new Date()
+      listing.collectBefore <= new Date().toISOString()
     ) {
       return NextResponse.json({ error: "This listing is no longer available." }, { status: 400 });
     }
@@ -111,25 +173,30 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const existingPending = await prisma.donationRequest.findFirst({
-      where: { listingId, recipientId: user.id, status: "PENDING" },
-    });
-    if (existingPending) {
+    const existingForListing = await findByField<DbDonationRequest>(
+      "donation_requests",
+      "listingId",
+      "==",
+      listingId
+    );
+    const hasPending = existingForListing.some(
+      (r) => r.recipientId === user.id && r.status === "PENDING"
+    );
+    if (hasPending) {
       return NextResponse.json(
         { error: "You already have a pending request for this listing." },
         { status: 409 }
       );
     }
 
-    const requestRecord = await prisma.donationRequest.create({
-      data: {
-        listingId,
-        recipientId: user.id,
-        requestedPortions: portions,
-        pickupWindow: String(pickupWindow || "Within 1 hour"),
-        notes: notes ? String(notes).trim() : null,
-        status: "PENDING",
-      },
+    const requestRecord = await createRecord<DbDonationRequest>("donation_requests", {
+      listingId,
+      recipientId: user.id,
+      requestedPortions: portions,
+      pickupWindow: String(pickupWindow || "Within 1 hour"),
+      notes: notes ? String(notes).trim() : null,
+      status: "PENDING",
+      requestedAt: new Date().toISOString(),
     });
 
     await notifyUser(
@@ -149,7 +216,10 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ request: requestRecord }, { status: 201 });
   } catch (err) {
-    console.error("Create request error:", err);
-    return NextResponse.json({ error: "Failed to submit request." }, { status: 500 });
+    return safeServerError(
+      "POST /api/requests",
+      err,
+      "Unable to submit request right now. Please try again."
+    );
   }
 }
