@@ -8,7 +8,6 @@ import {
   CheckCircle2,
   ClipboardCheck,
   Clock,
-  HeartHandshake,
   KeyRound,
   Lock,
   MapPin,
@@ -16,7 +15,6 @@ import {
   ShieldCheck,
   Truck,
   Users,
-  UtensilsCrossed,
 } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
 import { HeroSlider } from "@/components/HeroSlider";
@@ -30,42 +28,26 @@ interface ImpactData {
   activeListingsCount: number;
 }
 
-const WORKFLOW_STEPS = [
+const HOW_IT_WORKS_STEPS = [
   {
-    num: "01",
-    title: "Register & Verify",
-    desc: "Donors, NGOs, and volunteers create role-based accounts. Recipient organisations submit registration proof for admin verification.",
-    icon: Users,
+    step: "Step 1",
+    title: "REGISTRATION",
+    desc: "Restaurants, hotels, hostels, NGOs, and volunteers create role-based accounts on Hasuvu. Recipient organisations submit verification details for admin approval.",
   },
   {
-    num: "02",
-    title: "List Surplus Food",
-    desc: "Donors enter food category, portions, weight, preparation time, collection deadline, storage condition, and allergen details.",
-    icon: UtensilsCrossed,
+    step: "Step 2",
+    title: "RESERVE THE PICKUP SLOT",
+    desc: "Once registered, donors publish surplus food with portion counts, allergens, hygiene screening, and collection deadlines. Verified NGOs reserve a pickup slot for needed portions.",
   },
   {
-    num: "03",
-    title: "Safety Screening",
-    desc: "A mandatory 4-point hygiene and time-window checklist must be confirmed before any listing can be published.",
-    icon: ClipboardCheck,
+    step: "Step 3",
+    title: "PICKUP THE FOOD",
+    desc: "After donor acceptance, the exact pickup address unlocks. A volunteer or NGO representative collects the food on-site using a 6-digit handover OTP.",
   },
   {
-    num: "04",
-    title: "Match & Request",
-    desc: "Verified NGOs discover nearby listings on OpenStreetMap and request full or partial portions based on their capacity.",
-    icon: HeartHandshake,
-  },
-  {
-    num: "05",
-    title: "OTP Pickup & Handover",
-    desc: "Exact pickup address unlocks on acceptance. Volunteers or recipients verify collection on-site using a 6-digit handover OTP.",
-    icon: KeyRound,
-  },
-  {
-    num: "06",
-    title: "Confirm & Measure Impact",
-    desc: "Recipients confirm delivery; verified portions, kilograms redistributed, and pickup success rates update automatically.",
-    icon: CheckCircle2,
+    step: "Step 4",
+    title: "SERVE THE FOOD",
+    desc: "The NGO distributes the safe, freshly packed meals to people in need, confirms delivery, and updates live community impact metrics.",
   },
 ];
 
@@ -197,31 +179,40 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Complete 6-Step Platform Workflow */}
-      <section className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+      {/* How Does It Work — Vertical Timeline */}
+      <section className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
         <div className="text-center">
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            End-to-End Donation Workflow
+          <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+            <span className="border-b-4 border-emerald-700 pb-1">How</span> does it work?
           </h2>
-          <p className="mx-auto mt-2 max-w-2xl text-sm text-slate-600">
-            Every donation follows a six-stage verified lifecycle designed for food safety,
-            accountability, and fast local coordination.
+          <p className="mx-auto mt-5 max-w-3xl text-sm leading-relaxed text-slate-600">
+            Both restaurants/donors and NGOs register on Hasuvu to connect directly with each
+            other. The platform helps surplus food providers and verified non-governmental
+            organisations collaborate seamlessly — reducing food waste and delivering safe meals to
+            those in need.
           </p>
         </div>
 
-        <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {WORKFLOW_STEPS.map((step) => {
-            const Icon = step.icon;
+        <div className="mt-10 space-y-0">
+          {HOW_IT_WORKS_STEPS.map((item, idx) => {
+            const isLast = idx === HOW_IT_WORKS_STEPS.length - 1;
             return (
-              <div key={step.num} className="rounded-2xl border border-slate-200 bg-white p-6">
-                <div className="flex items-center justify-between">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
-                    <Icon className="h-5 w-5" />
+              <div key={item.step} className="flex gap-5 sm:gap-7">
+                {/* Circle & Connector Line */}
+                <div className="flex flex-col items-center">
+                  <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-2 border-emerald-700 bg-white text-xs font-bold text-slate-800 shadow-md">
+                    {item.step}
                   </div>
-                  <span className="font-mono text-xs font-bold text-slate-400">{step.num}</span>
+                  {!isLast && <div className="h-12 w-0.5 bg-emerald-700 sm:h-10" />}
                 </div>
-                <h3 className="mt-4 text-base font-bold text-slate-900">{step.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">{step.desc}</p>
+
+                {/* Step Content */}
+                <div className="pb-8 pt-2">
+                  <h3 className="text-sm font-extrabold uppercase tracking-wide text-slate-900">
+                    {item.title}
+                  </h3>
+                  <p className="mt-1 text-sm leading-relaxed text-slate-600">{item.desc}</p>
+                </div>
               </div>
             );
           })}
