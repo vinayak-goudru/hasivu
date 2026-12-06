@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { Download, ShieldCheck } from "lucide-react";
+import { Download, Loader2, ShieldCheck } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
 
 interface AdminOrg {
@@ -84,16 +84,23 @@ export default function AdminDashboard() {
     }
   };
 
-  if (loadingUser || !user) return <div className="p-8 text-center text-sm">Loading...</div>;
+  if (loadingUser || !user) {
+    return (
+      <div className="flex min-h-[50vh] items-center justify-center gap-2 text-sm text-slate-600">
+        <Loader2 className="h-5 w-5 animate-spin text-emerald-600" />
+        Loading Admin Governance Console...
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">
-            {t.ADMIN} {t.dashboard}
-          </h1>
-          <p className="text-sm text-slate-600">Governance, verification, safety reports & audit trail</p>
+          <h1 className="text-2xl font-bold text-slate-900">Platform Governance Console</h1>
+          <p className="text-sm text-slate-600">
+            Signed in as {user.name} • Verification, safety reports &amp; audit trail
+          </p>
         </div>
 
         <div className="flex flex-wrap gap-2">

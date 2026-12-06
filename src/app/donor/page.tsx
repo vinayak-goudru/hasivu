@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, KeyRound, PlusCircle, ShieldAlert } from "lucide-react";
+import { CheckCircle2, KeyRound, Loader2, PlusCircle, ShieldAlert } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
 
 const AREA_PRESETS: Record<string, { lat: number; lng: number }> = {
@@ -172,17 +172,24 @@ export default function DonorDashboard() {
     loadData();
   };
 
-  if (loadingUser || !user) return <div className="p-8 text-center text-sm">Loading...</div>;
+  if (loadingUser || !user) {
+    return (
+      <div className="flex min-h-[50vh] items-center justify-center gap-2 text-sm text-slate-600">
+        <Loader2 className="h-5 w-5 animate-spin text-emerald-600" />
+        Loading your Donor Portal...
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">
-            {t.DONOR} {t.dashboard}
+            {user.organisation?.organisationName || user.name}
           </h1>
           <p className="text-sm text-slate-600">
-            Welcome, {user.organisation?.organisationName || user.name}
+            Surplus Food Listings &amp; Handover Portal • {user.name}
           </p>
         </div>
         <button

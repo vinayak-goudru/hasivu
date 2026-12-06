@@ -80,7 +80,7 @@ export function Navbar() {
                 href={getDashboardPath(user.role)}
                 className="rounded-lg bg-emerald-50 px-3 py-1.5 text-sm font-semibold text-emerald-700 hover:bg-emerald-100"
               >
-                {t.dashboard} ({t[user.role]})
+                {user.organisation?.organisationName || user.name}
               </Link>
 
               <div className="relative">
@@ -193,7 +193,7 @@ export function Navbar() {
                 onClick={() => setMobileOpen(false)}
                 className="rounded-lg bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-700"
               >
-                {t.dashboard} ({t[user.role]})
+                {user.organisation?.organisationName || user.name}
               </Link>
               <button
                 onClick={() => {

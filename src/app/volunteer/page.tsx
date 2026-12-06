@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, KeyRound, Navigation, Truck } from "lucide-react";
+import { CheckCircle2, KeyRound, Loader2, Navigation, Truck } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
 
 interface PickupItem {
@@ -73,7 +73,14 @@ export default function VolunteerDashboard() {
     loadPickups();
   };
 
-  if (loadingUser || !user) return <div className="p-8 text-center text-sm">Loading...</div>;
+  if (loadingUser || !user) {
+    return (
+      <div className="flex min-h-[50vh] items-center justify-center gap-2 text-sm text-slate-600">
+        <Loader2 className="h-5 w-5 animate-spin text-emerald-600" />
+        Loading Volunteer Dispatch...
+      </div>
+    );
+  }
 
   const openPickups = pickups.filter((p) => !p.volunteerId && p.status === "SCHEDULED");
   const myPickups = pickups.filter((p) => p.volunteerId === user.id);
@@ -81,10 +88,8 @@ export default function VolunteerDashboard() {
   return (
     <div className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">
-          {t.VOLUNTEER} {t.dashboard}
-        </h1>
-        <p className="text-sm text-slate-600">Welcome, {user.name}</p>
+        <h1 className="text-2xl font-bold text-slate-900">{user.name}</h1>
+        <p className="text-sm text-slate-600">Volunteer Pickup &amp; OTP Delivery Dispatch</p>
       </div>
 
       {msg && (

@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useCallback } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, CheckCircle2, MapPin, ShieldCheck } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Loader2, MapPin, ShieldCheck } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
 
 const FoodMap = dynamic(() => import("@/components/FoodMap"), { ssr: false });
@@ -137,7 +137,14 @@ export default function RecipientDashboard() {
     if (res.ok) setMsg("Safety report submitted to admin team.");
   };
 
-  if (loadingUser || !user) return <div className="p-8 text-center text-sm">Loading...</div>;
+  if (loadingUser || !user) {
+    return (
+      <div className="flex min-h-[50vh] items-center justify-center gap-2 text-sm text-slate-600">
+        <Loader2 className="h-5 w-5 animate-spin text-emerald-600" />
+        Loading NGO &amp; Recipient Portal...
+      </div>
+    );
+  }
 
   const isVerified = user.organisation?.verificationStatus === "VERIFIED";
 
@@ -146,10 +153,10 @@ export default function RecipientDashboard() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">
-            {t.RECIPIENT} {t.dashboard}
+            {user.organisation?.organisationName || user.name}
           </h1>
           <p className="text-sm text-slate-600">
-            {user.organisation?.organisationName || user.name}
+            Nearby Surplus Food &amp; Collection Portal • {user.name}
           </p>
         </div>
 

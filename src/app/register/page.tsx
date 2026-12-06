@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Loader2 } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
 import {
   firebaseRegisterEmail,
@@ -278,8 +279,9 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-xl bg-emerald-600 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
           >
+            {loading && <Loader2 className="h-4 w-4 animate-spin" />}
             {loading ? "Creating account..." : t.register}
           </button>
         </form>
@@ -290,9 +292,10 @@ export default function RegisterPage() {
               type="button"
               disabled={loading}
               onClick={handleGoogleRegister}
-              className="w-full rounded-xl border border-slate-300 bg-white py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
             >
-              Sign Up with Google
+              {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+              {loading ? "Connecting to Google..." : "Sign Up with Google"}
             </button>
           </div>
         )}
