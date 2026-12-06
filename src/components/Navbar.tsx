@@ -53,12 +53,6 @@ export function Navbar() {
 
         {/* Desktop Nav */}
         <div className="hidden items-center gap-3 md:flex">
-          <Link
-            href="/download"
-            className="rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
-          >
-            App / APK
-          </Link>
           <button
             onClick={toggleTheme}
             className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
@@ -192,13 +186,6 @@ export function Navbar() {
 
       {mobileOpen && (
         <div className="border-t border-slate-200 bg-white px-4 py-3 md:hidden">
-          <Link
-            href="/download"
-            onClick={() => setMobileOpen(false)}
-            className="mb-2 block rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-center text-sm font-semibold text-emerald-800"
-          >
-            Install App / APK
-          </Link>
           {user ? (
             <div className="flex flex-col gap-2">
               <Link

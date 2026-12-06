@@ -14,7 +14,6 @@ import {
   MapPin,
   ShieldAlert,
   ShieldCheck,
-  Smartphone,
   Truck,
   Users,
   UtensilsCrossed,
@@ -138,13 +137,6 @@ export default function HomePage() {
               className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
             >
               {t.login}
-            </Link>
-            <Link
-              href="/download"
-              className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-5 py-3 text-sm font-semibold text-emerald-800 transition hover:bg-emerald-100"
-            >
-              <Smartphone className="h-4 w-4" />
-              Mobile App / APK
             </Link>
           </div>
 
@@ -361,9 +353,6 @@ export default function HomePage() {
             </Link>
             <Link href="/register" className="hover:text-slate-800">
               Register
-            </Link>
-            <Link href="/download" className="hover:text-slate-800">
-              Mobile App / APK
             </Link>
             <a href="/about.html" className="hover:text-slate-800">
               Static Overview
