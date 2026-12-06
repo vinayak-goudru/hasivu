@@ -19,6 +19,7 @@ import {
   UtensilsCrossed,
 } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
+import { HeroSlider } from "@/components/HeroSlider";
 
 interface ImpactData {
   portionsDelivered: number;
@@ -92,6 +93,9 @@ export default function HomePage() {
 
   return (
     <div className="pb-16">
+      {/* Image Banner Slider */}
+      <HeroSlider />
+
       {/* Clean Editorial Hero */}
       <section className="border-b border-slate-200 bg-white px-4 py-16 sm:px-6 lg:py-20">
         <div className="mx-auto max-w-4xl text-center">
