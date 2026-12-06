@@ -27,6 +27,14 @@ export function getSafeAuthMessage(error: unknown): string {
       return "Too many attempts. Please wait a moment and try again.";
     case "auth/popup-closed-by-user":
       return "Sign-in was cancelled before completion.";
+    case "auth/popup-blocked":
+      return "Pop-up was blocked by your browser. Please allow pop-ups and try again.";
+    case "auth/unauthorized-domain":
+      return "This website domain is not yet authorized for sign-in.";
+    case "auth/operation-not-allowed":
+      return "This sign-in method is not enabled yet.";
+    case "auth/account-exists-with-different-credential":
+      return "An account already exists with this email using a different sign-in method.";
     case "auth/network-request-failed":
       return "Network connection issue. Please check your internet and try again.";
     default:
