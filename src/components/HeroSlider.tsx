@@ -105,9 +105,8 @@ export function HeroSlider() {
             type="button"
             onClick={() => setIndex(i)}
             aria-label={`Go to slide ${i + 1}`}
-            className={`h-2.5 rounded-full transition-all ${
-              index === i ? "w-6 bg-emerald-500" : "w-2.5 bg-white/70 hover:bg-white"
-            }`}
+            className={`h-2.5 rounded-full transition-all ${index === i ? "w-6 bg-emerald-500" : "w-2.5 bg-white/70 hover:bg-white"
+              }`}
           />
         ))}
       </div>
