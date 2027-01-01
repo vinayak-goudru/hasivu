@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Bell, Globe, LogOut, Menu, Moon, Sun, X } from "lucide-react";
+import { BarChart3, Bell, Globe, LogOut, Menu, Moon, Sun, User, X } from "lucide-react";
 import { useApp } from "./AppProvider";
 
 function getDashboardPath(role?: string) {
@@ -53,6 +53,13 @@ export function Navbar() {
 
         {/* Desktop Nav */}
         <div className="hidden items-center gap-3 md:flex">
+          <Link
+            href="/impact"
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+          >
+            <BarChart3 className="h-3.5 w-3.5 text-emerald-600" />
+            {t.impactNav}
+          </Link>
           <button
             onClick={toggleTheme}
             className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
@@ -81,6 +88,13 @@ export function Navbar() {
                 className="rounded-lg bg-emerald-50 px-3 py-1.5 text-sm font-semibold text-emerald-700 hover:bg-emerald-100"
               >
                 {user.organisation?.organisationName || user.name}
+              </Link>
+              <Link
+                href="/profile"
+                className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-50"
+                title={t.profileNav}
+              >
+                <User className="h-4 w-4" />
               </Link>
 
               <div className="relative">
@@ -186,6 +200,13 @@ export function Navbar() {
 
       {mobileOpen && (
         <div className="border-t border-slate-200 bg-white px-4 py-3 md:hidden">
+          <Link
+            href="/impact"
+            onClick={() => setMobileOpen(false)}
+            className="mb-2 block rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700"
+          >
+            {t.impactNav}
+          </Link>
           {user ? (
             <div className="flex flex-col gap-2">
               <Link
@@ -194,6 +215,13 @@ export function Navbar() {
                 className="rounded-lg bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-700"
               >
                 {user.organisation?.organisationName || user.name}
+              </Link>
+              <Link
+                href="/profile"
+                onClick={() => setMobileOpen(false)}
+                className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700"
+              >
+                {t.profileNav}
               </Link>
               <button
                 onClick={() => {

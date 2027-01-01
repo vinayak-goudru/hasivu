@@ -191,3 +191,20 @@ export interface DbAuditLog {
   details?: string | null;
   timestamp: string;
 }
+
+export interface DbRecurringSchedule {
+  donorId: string;
+  title: string;
+  category: string;
+  dietaryType: string;
+  quantityKg: number;
+  totalPortions: number;
+  storageCondition: string;
+  allergens: string;
+  areaName: string;
+  exactAddress: string;
+  frequency: "DAILY" | "WEEKDAYS" | "WEEKENDS";
+  pickupTimeLabel: string;
+  active: boolean;
+  createdAt: string;
+}

@@ -2,15 +2,17 @@ export type Lang = "en" | "kn";
 
 export const translations = {
   en: {
-    brandName: "Hasivu",
+    brandName: "Hasuvu",
     brandTagline: "Safe Surplus Food Redistribution",
     heroTitle: "Save Surplus Food. Nourish Verified Communities.",
     heroSubtitle:
       "Connecting restaurants, hostels, events, and supermarkets with verified NGOs, shelters, and trained volunteers — safely and transparently.",
     safetyNotice:
-      "Safety Promise: Hasivu coordinates donations; donors remain responsible for food hygiene and accurate preparation details until handover.",
+      "Safety Promise: Hasuvu coordinates donations; donors remain responsible for food hygiene and accurate preparation details until handover.",
     getStarted: "Donate or Receive Food",
     browseFood: "Explore Live Impact",
+    impactNav: "Impact",
+    profileNav: "Profile",
     login: "Sign In",
     register: "Create Account",
     logout: "Sign Out",
@@ -28,6 +30,11 @@ export const translations = {
     foodSavedKg: "Food Redistributed (kg)",
     successfulPickups: "Successful Pickup Rate",
     verifiedPartners: "Verified Organisations",
+    impactTitle: "Community Impact & Analytics",
+    impactSubtitle: "Verified food redistributed, category breakdown, and top community donors.",
+    topDonors: "Top Surplus Food Donors",
+    categoryBreakdown: "Portions by Food Category",
+    noImpactYet: "No completed deliveries recorded yet.",
     // Workflow
     howItWorks: "How It Works",
     step1Title: "1. List Surplus Safely",
@@ -44,6 +51,15 @@ export const translations = {
       "Packed cleanly and within safe collection time window",
       "Allergen and dietary details accurately declared",
     ],
+    // Recurring Schedules
+    recurringTitle: "Recurring Surplus Slots",
+    recurringSubtitle: "Save daily/weekly hostel or restaurant surplus templates for 1-click publishing.",
+    addSchedule: "Add Recurring Slot",
+    publishNow: "Publish Now",
+    // Profile
+    profileTitle: "Account & Organisation Profile",
+    profileSubtitle: "Keep your contact details and pickup/delivery address up to date.",
+    saveProfile: "Save Changes",
     // Common UI
     createListing: "Create Food Listing",
     activeListings: "Active Listings",
@@ -68,7 +84,7 @@ export const translations = {
     activate: "Activate",
   },
   kn: {
-    brandName: "ಹಸಿವು (Hasivu)",
+    brandName: "ಹಸಿವು (Hasuvu)",
     brandTagline: "ಸುರಕ್ಷಿತ ಹೆಚ್ಚುವರಿ ಆಹಾರ ವಿತರಣಾ ವೇದಿಕೆ",
     heroTitle: "ಹೆಚ್ಚುವರಿ ಆಹಾರವನ್ನು ಉಳಿಸಿ. ಅಗತ್ಯವಿರುವವರಿಗೆ ತಲುಪಿಸಿ.",
     heroSubtitle:
@@ -77,6 +93,8 @@ export const translations = {
       "ಸುರಕ್ಷತಾ ಭರವಸೆ: ಹಸಿವು ಆಹಾರ ಹಂಚಿಕೆಯನ್ನು ಸಂಯೋಜಿಸುತ್ತದೆ; ಹಸ್ತಾಂತರದವರೆಗೆ ಆಹಾರದ ಶುಚಿತ್ವ ಮತ್ತು ಮಾಹಿತಿಗೆ ದಾನಿಗಳು ಜವಾಬ್ದಾರರಾಗಿರುತ್ತಾರೆ.",
     getStarted: "ಆಹಾರ ನೀಡಿ ಅಥವಾ ಪಡೆಯಿರಿ",
     browseFood: "ಲೈವ್ ಪ್ರಭಾವ ನೋಡಿ",
+    impactNav: "ಪ್ರಭಾವ",
+    profileNav: "ಪ್ರೊಫೈಲ್",
     login: "ಲಾಗಿನ್",
     register: "ಖಾತೆ ತೆರೆಯಿರಿ",
     logout: "ಲಾಗ್ ಔಟ್",
@@ -94,6 +112,11 @@ export const translations = {
     foodSavedKg: "ಉಳಿಸಿದ ಆಹಾರ (ಕೆ.ಜಿ)",
     successfulPickups: "ಯಶಸ್ವಿ ಪಿಕಪ್ ದರ",
     verifiedPartners: "ಪರಿಶೀಲಿತ ಸಂಸ್ಥೆಗಳು",
+    impactTitle: "ಸಮುದಾಯ ಪ್ರಭಾವ ಮತ್ತು ವಿಶ್ಲೇಷಣೆ",
+    impactSubtitle: "ತಲುಪಿಸಿದ ಆಹಾರ, ವರ್ಗವಾರು ವಿವರಗಳು ಮತ್ತು ಪ್ರಮುಖ ದಾನಿಗಳ ಪಟ್ಟಿ.",
+    topDonors: "ಪ್ರಮುಖ ಆಹಾರ ದಾನಿಗಳು",
+    categoryBreakdown: "ಆಹಾರ ವರ್ಗದ ಪ್ರಕಾರ ಭಾಗಗಳು",
+    noImpactYet: "ಇನ್ನೂ ಯಾವುದೇ ವಿತರಣೆ ದಾಖಲಾಗಿಲ್ಲ.",
     // Workflow
     howItWorks: "ಕಾರ್ಯನಿರ್ವಹಣೆ ಹೇಗೆ?",
     step1Title: "1. ಸುರಕ್ಷಿತ ಪಟ್ಟಿ ಸೇರಿಸಿ",
@@ -110,6 +133,15 @@ export const translations = {
       "ಸ್ವಚ್ಛವಾಗಿ ಪ್ಯಾಕ್ ಮಾಡಲಾಗಿದ್ದು ಸುರಕ್ಷಿತ ಸಮಯದೊಳಗೆ ಲಭ್ಯವಿದೆ",
       "ಅಲರ್ಜಿ ಮತ್ತು ಆಹಾರ ವಿವರಗಳನ್ನು ನಿಖರವಾಗಿ ನಮೂದಿಸಲಾಗಿದೆ",
     ],
+    // Recurring Schedules
+    recurringTitle: "ನಿಯಮಿತ ಹೆಚ್ಚುವರಿ ಆಹಾರ ವೇಳಾಪಟ್ಟಿ",
+    recurringSubtitle: "ದೈನಂದಿನ ಅಥವಾ ವಾರದ ಹೆಚ್ಚುವರಿ ಆಹಾರವನ್ನು 1-ಕ್ಲಿಕ್‌ನಲ್ಲಿ ಪ್ರಕಟಿಸಲು ಉಳಿಸಿ.",
+    addSchedule: "ನಿಯಮಿತ ಸಮಯ ಸೇರಿಸಿ",
+    publishNow: "ಈಗಲೇ ಪ್ರಕಟಿಸಿ",
+    // Profile
+    profileTitle: "ಖಾತೆ ಮತ್ತು ಸಂಸ್ಥೆಯ ವಿವರಗಳು",
+    profileSubtitle: "ನಿಮ್ಮ ಸಂಪರ್ಕ ಮತ್ತು ವಿಳಾಸ ಮಾಹಿತಿಯನ್ನು ನವೀಕರಿಸಿ.",
+    saveProfile: "ಬದಲಾವಣೆ ಉಳಿಸಿ",
     // Common UI
     createListing: "ಹೊಸ ಆಹಾರ ಪಟ್ಟಿ ಸೇರಿಸಿ",
     activeListings: "ಸಕ್ರಿಯ ಆಹಾರ ಪಟ್ಟಿಗಳು",

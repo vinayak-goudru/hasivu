@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import {
+  CalendarClock,
   Camera,
   CheckCircle2,
   KeyRound,
@@ -11,6 +12,7 @@ import {
   MessageCircle,
   PlusCircle,
   ShieldAlert,
+  Trash2,
 } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
 import { compressImageToDataUrl, getWhatsAppUrl } from "@/lib/client-helpers";
@@ -59,12 +61,31 @@ interface DonorRequest {
   } | null;
 }
 
+interface RecurringSchedule {
+  id: string;
+  title: string;
+  category: string;
+  dietaryType: string;
+  quantityKg: number;
+  totalPortions: number;
+  storageCondition: string;
+  allergens: string;
+  areaName: string;
+  exactAddress: string;
+  frequency: "DAILY" | "WEEKDAYS" | "WEEKENDS";
+  pickupTimeLabel: string;
+}
+
 export default function DonorDashboard() {
   const { user, loadingUser, t } = useApp();
   const router = useRouter();
   const [listings, setListings] = useState<Listing[]>([]);
   const [requests, setRequests] = useState<DonorRequest[]>([]);
+  const [schedules, setSchedules] = useState<RecurringSchedule[]>([]);
   const [showForm, setShowForm] = useState(false);
+  const [showScheduleForm, setShowScheduleForm] = useState(false);
+  const [schedFrequency, setSchedFrequency] = useState<"DAILY" | "WEEKDAYS" | "WEEKENDS">("DAILY");
+  const [schedTime, setSchedTime] = useState("8:30 PM");
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
 
@@ -85,9 +106,10 @@ export default function DonorDashboard() {
   const [checks, setChecks] = useState([false, false, false, false]);
 
   const loadData = useCallback(async () => {
-    const [lRes, rRes] = await Promise.all([
+    const [lRes, rRes, sRes] = await Promise.all([
       fetch("/api/listings?mine=true"),
       fetch("/api/requests"),
+      fetch("/api/schedules"),
     ]);
     if (lRes.ok) {
       const ld = await lRes.json();
@@ -96,6 +118,10 @@ export default function DonorDashboard() {
     if (rRes.ok) {
       const rd = await rRes.json();
       setRequests(rd.requests || []);
+    }
+    if (sRes.ok) {
+      const sd = await sRes.json();
+      setSchedules(sd.schedules || []);
     }
   }, []);
 
@@ -216,6 +242,56 @@ export default function DonorDashboard() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status: "CANCELLED" }),
     });
+    loadData();
+  };
+
+  const handleSaveSchedule = async () => {
+    setErr("");
+    setMsg("");
+    const res = await fetch("/api/schedules", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title,
+        category,
+        dietaryType,
+        quantityKg: Number(quantityKg),
+        totalPortions: Number(totalPortions),
+        storageCondition,
+        allergens,
+        areaName,
+        exactAddress,
+        frequency: schedFrequency,
+        pickupTimeLabel: schedTime,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setErr(data.error || "Could not save recurring slot.");
+      return;
+    }
+    setMsg("Recurring surplus slot saved!");
+    setShowScheduleForm(false);
+    loadData();
+  };
+
+  const handleUseSchedule = (s: RecurringSchedule) => {
+    setTitle(s.title);
+    setCategory(s.category);
+    setDietaryType(s.dietaryType);
+    setQuantityKg(String(s.quantityKg));
+    setTotalPortions(String(s.totalPortions));
+    setStorageCondition(s.storageCondition);
+    setAllergens(s.allergens);
+    setAreaName(s.areaName);
+    setExactAddress(s.exactAddress);
+    setChecks([false, false, false, false]);
+    setShowForm(true);
+    setMsg(`Loaded "${s.title}" — confirm today's hygiene checklist to publish.`);
+  };
+
+  const handleDeleteSchedule = async (id: string) => {
+    await fetch(`/api/schedules?id=${id}`, { method: "DELETE" });
     loadData();
   };
 
@@ -441,7 +517,14 @@ export default function DonorDashboard() {
             </div>
           </div>
 
-          <div className="flex justify-end gap-2">
+          <div className="flex flex-wrap justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setShowScheduleForm(!showScheduleForm)}
+              className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
+            >
+              Save as Recurring Slot
+            </button>
             <button
               type="button"
               onClick={() => setShowForm(false)}
@@ -457,8 +540,87 @@ export default function DonorDashboard() {
               Publish Listing
             </button>
           </div>
+          {showScheduleForm && (
+            <div className="flex flex-wrap items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-xs">
+              <select
+                value={schedFrequency}
+                onChange={(e) =>
+                  setSchedFrequency(e.target.value as "DAILY" | "WEEKDAYS" | "WEEKENDS")
+                }
+                className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5"
+              >
+                <option value="DAILY">Daily</option>
+                <option value="WEEKDAYS">Weekdays</option>
+                <option value="WEEKENDS">Weekends</option>
+              </select>
+              <input
+                value={schedTime}
+                onChange={(e) => setSchedTime(e.target.value)}
+                placeholder="Pickup Time (e.g. 8:30 PM)"
+                className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5"
+              />
+              <button
+                type="button"
+                onClick={handleSaveSchedule}
+                className="rounded-lg bg-emerald-600 px-3 py-1.5 font-semibold text-white hover:bg-emerald-700"
+              >
+                Save Slot
+              </button>
+            </div>
+          )}
         </form>
       )}
+
+      {/* Recurring Surplus Slots */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900">
+              <CalendarClock className="h-5 w-5 text-emerald-600" />
+              {t.recurringTitle}
+            </h2>
+            <p className="text-xs text-slate-500">{t.recurringSubtitle}</p>
+          </div>
+        </div>
+        <div className="mt-4 grid gap-3 md:grid-cols-2">
+          {schedules.length === 0 ? (
+            <p className="text-sm text-slate-500">
+              No recurring slots saved yet. Open &ldquo;Create Food Listing&rdquo; and click
+              &ldquo;Save as Recurring Slot&rdquo;.
+            </p>
+          ) : (
+            schedules.map((s) => (
+              <div
+                key={s.id}
+                className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4"
+              >
+                <div>
+                  <p className="text-sm font-bold text-slate-900">{s.title}</p>
+                  <p className="text-xs text-slate-600">
+                    {s.frequency} • {s.pickupTimeLabel} • {s.totalPortions} portions ({s.quantityKg}{" "}
+                    kg)
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => handleUseSchedule(s)}
+                    className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                  >
+                    {t.publishNow}
+                  </button>
+                  <button
+                    onClick={() => handleDeleteSchedule(s.id)}
+                    className="rounded-lg border border-slate-200 p-1.5 text-slate-500 hover:bg-red-50 hover:text-red-600"
+                    title="Delete slot"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      </section>
 
       {/* Incoming Requests */}
       <section className="rounded-2xl border border-slate-200 bg-white p-6">
