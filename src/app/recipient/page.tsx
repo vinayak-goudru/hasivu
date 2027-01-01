@@ -186,9 +186,12 @@ export default function RecipientDashboard() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-emerald-200/80 bg-gradient-to-r from-emerald-50/90 via-white to-amber-50/60 p-6 shadow-xs">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">
+          <span className="inline-block rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-amber-900">
+            NGO &amp; Shelter Portal
+          </span>
+          <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-slate-900">
             {user.organisation?.organisationName || user.name}
           </h1>
           <p className="text-sm text-slate-600">

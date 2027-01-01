@@ -137,9 +137,17 @@ export default function RegisterPage() {
 
   return (
     <div className="mx-auto max-w-lg px-4 py-10">
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-        <h1 className="text-2xl font-bold text-slate-900">{t.register}</h1>
-        <p className="mt-1 text-sm text-slate-600">Join Hasuvu as a Donor, NGO, or Volunteer.</p>
+      <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-lg">
+        <div className="h-1.5 w-full bg-gradient-to-r from-emerald-600 via-teal-500 to-amber-500" />
+        <div className="p-6 sm:p-8">
+          <div className="flex items-center gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.jpg" alt="Hasuvu" className="h-11 w-11 rounded-xl object-cover shadow-xs" />
+            <div>
+              <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">{t.register}</h1>
+              <p className="text-xs text-slate-500">Join Hasuvu as a Donor, NGO, or Volunteer.</p>
+            </div>
+          </div>
 
         {error && (
           <div className="mt-4 rounded-xl bg-red-50 px-3 py-2.5 text-xs font-medium text-red-700">
@@ -306,6 +314,7 @@ export default function RegisterPage() {
             {t.login}
           </Link>
         </p>
+        </div>
       </div>
     </div>
   );

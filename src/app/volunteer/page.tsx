@@ -94,8 +94,11 @@ export default function VolunteerDashboard() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">{user.name}</h1>
+      <div className="rounded-2xl border border-emerald-200/80 bg-gradient-to-r from-emerald-50/90 via-white to-sky-50/60 p-6 shadow-xs">
+        <span className="inline-block rounded-full bg-sky-100 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-sky-900">
+          Volunteer Dispatch
+        </span>
+        <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-slate-900">{user.name}</h1>
         <p className="text-sm text-slate-600">Volunteer Pickup &amp; OTP Delivery Dispatch</p>
       </div>
 

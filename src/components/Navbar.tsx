@@ -161,7 +161,7 @@ export function Navbar() {
               </Link>
               <Link
                 href="/register"
-                className="rounded-lg bg-emerald-600 px-4 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700"
+                className="rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:from-emerald-700 hover:to-teal-700"
               >
                 {t.register}
               </Link>

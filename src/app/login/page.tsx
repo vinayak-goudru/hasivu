@@ -116,9 +116,17 @@ export default function LoginPage() {
 
   return (
     <div className="mx-auto max-w-md px-4 py-12">
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-        <h1 className="text-2xl font-bold text-slate-900">{t.login}</h1>
-        <p className="mt-1 text-sm text-slate-600">{t.brandTagline}</p>
+      <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-lg">
+        <div className="h-1.5 w-full bg-gradient-to-r from-emerald-600 via-teal-500 to-amber-500" />
+        <div className="p-6 sm:p-8">
+          <div className="flex items-center gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.jpg" alt="Hasuvu" className="h-11 w-11 rounded-xl object-cover shadow-xs" />
+            <div>
+              <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">{t.login}</h1>
+              <p className="text-xs text-slate-500">{t.brandTagline}</p>
+            </div>
+          </div>
 
         {notice && (
           <div className="mt-4 rounded-xl bg-emerald-50 px-3 py-2.5 text-xs font-medium text-emerald-800">
@@ -196,6 +204,7 @@ export default function LoginPage() {
             {t.register}
           </Link>
         </p>
+        </div>
       </div>
     </div>
   );

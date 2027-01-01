@@ -39,8 +39,8 @@ export default function ImpactPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
-      <div>
-        <h1 className="flex items-center gap-2 text-2xl font-bold text-slate-900">
+      <div className="rounded-2xl border border-emerald-200/80 bg-gradient-to-r from-emerald-50/90 via-white to-amber-50/60 p-6 shadow-xs">
+        <h1 className="flex items-center gap-2 text-2xl font-extrabold tracking-tight text-slate-900">
           <BarChart3 className="h-6 w-6 text-emerald-600" />
           {t.impactTitle}
         </h1>
