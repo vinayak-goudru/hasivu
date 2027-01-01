@@ -78,34 +78,34 @@ export default function HomePage() {
       {/* Image Banner Slider */}
       <HeroSlider />
 
-      {/* Clean Editorial Hero */}
-      <section className="border-b border-slate-200 bg-white px-4 py-16 sm:px-6 lg:py-20">
+      {/* Editorial Hero */}
+      <section className="border-b border-slate-200 bg-gradient-to-b from-emerald-50/80 via-white to-white px-4 py-14 sm:px-6 lg:py-20">
         <div className="mx-auto max-w-4xl text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1 text-xs font-semibold text-emerald-800">
-            <ShieldCheck className="h-3.5 w-3.5" />
-            <span>Hasuvu • Safe Surplus Food Redistribution Platform</span>
+          <div className="inline-flex items-center gap-2 rounded-full border border-amber-300/80 bg-amber-50 px-4 py-1.5 text-xs font-bold text-amber-900 shadow-2xs">
+            <ShieldCheck className="h-3.5 w-3.5 text-emerald-700" />
+            <span>Hasuvu • Share Food. Stop Hunger.</span>
           </div>
 
-          <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
+          <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
             {t.heroTitle}
           </h1>
 
-          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
+          <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
             {t.heroSubtitle}
           </p>
 
           {/* Trust Pills */}
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3 text-xs font-medium text-slate-600">
-            <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5">
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5 text-xs font-semibold text-slate-700">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 shadow-2xs">
               <ClipboardCheck className="h-3.5 w-3.5 text-emerald-600" />
               Mandatory Hygiene Checklist
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 shadow-2xs">
               <Lock className="h-3.5 w-3.5 text-emerald-600" />
               Address Masked Until Accepted
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5">
-              <KeyRound className="h-3.5 w-3.5 text-emerald-600" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 shadow-2xs">
+              <KeyRound className="h-3.5 w-3.5 text-amber-600" />
               6-Digit OTP Handover
             </span>
           </div>
@@ -113,21 +113,21 @@ export default function HomePage() {
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
             <Link
               href={dashboardHref}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700"
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-7 py-3.5 text-sm font-bold text-white shadow-md transition hover:-translate-y-0.5 hover:from-emerald-700 hover:to-teal-700"
             >
               {user ? t.dashboard : t.getStarted}
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
               href="/login"
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3.5 text-sm font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50"
             >
               {t.login}
             </Link>
           </div>
 
-          <p className="mx-auto mt-8 max-w-2xl rounded-xl border border-amber-200 bg-amber-50/70 px-4 py-2.5 text-xs text-amber-900">
-            <strong className="font-semibold">Core Principle:</strong> {t.safetyNotice}
+          <p className="mx-auto mt-8 max-w-2xl rounded-2xl border border-amber-200 bg-amber-50/80 px-5 py-3 text-xs text-amber-900 shadow-2xs">
+            <strong className="font-bold">Core Principle:</strong> {t.safetyNotice}
           </p>
         </div>
       </section>
@@ -135,8 +135,8 @@ export default function HomePage() {
       {/* Live Impact Metrics */}
       <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-          <div className="rounded-2xl border border-slate-200 bg-white p-6">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <div className="rounded-2xl border border-slate-200 border-t-4 border-t-emerald-600 bg-white p-6 shadow-xs transition hover:-translate-y-0.5 hover:shadow-md">
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
               {t.portionsDelivered}
             </p>
             <p className="mt-2 text-3xl font-extrabold tracking-tight text-emerald-700">
@@ -145,8 +145,8 @@ export default function HomePage() {
             <p className="mt-1 text-xs text-slate-500">Recipient-confirmed meals</p>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-6">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <div className="rounded-2xl border border-slate-200 border-t-4 border-t-teal-600 bg-white p-6 shadow-xs transition hover:-translate-y-0.5 hover:shadow-md">
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
               {t.foodSavedKg}
             </p>
             <p className="mt-2 text-3xl font-extrabold tracking-tight text-emerald-700">
@@ -155,8 +155,8 @@ export default function HomePage() {
             <p className="mt-1 text-xs text-slate-500">Verified redistributed weight</p>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-6">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <div className="rounded-2xl border border-slate-200 border-t-4 border-t-amber-500 bg-white p-6 shadow-xs transition hover:-translate-y-0.5 hover:shadow-md">
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
               {t.successfulPickups}
             </p>
             <p className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">
@@ -165,8 +165,8 @@ export default function HomePage() {
             <p className="mt-1 text-xs text-slate-500">Completed vs accepted requests</p>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-6">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <div className="rounded-2xl border border-slate-200 border-t-4 border-t-slate-800 bg-white p-6 shadow-xs transition hover:-translate-y-0.5 hover:shadow-md">
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
               {t.verifiedPartners}
             </p>
             <p className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">
@@ -183,7 +183,7 @@ export default function HomePage() {
       <section className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
         <div className="text-center">
           <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-            <span className="border-b-4 border-emerald-700 pb-1">How</span> does it work?
+            <span className="border-b-4 border-amber-500 pb-1">How</span> does it work?
           </h2>
           <p className="mx-auto mt-5 max-w-3xl text-sm leading-relaxed text-slate-600">
             Both restaurants/donors and NGOs register on Hasuvu to connect directly with each
@@ -200,15 +200,15 @@ export default function HomePage() {
               <div key={item.step} className="flex gap-5 sm:gap-7">
                 {/* Circle & Connector Line */}
                 <div className="flex flex-col items-center">
-                  <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-2 border-emerald-700 bg-white text-xs font-bold text-slate-800 shadow-md">
+                  <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-600 to-teal-700 text-xs font-extrabold text-white shadow-md ring-4 ring-emerald-50">
                     {item.step}
                   </div>
-                  {!isLast && <div className="h-12 w-0.5 bg-emerald-700 sm:h-10" />}
+                  {!isLast && <div className="h-14 w-0.5 bg-emerald-600/40 sm:h-12" />}
                 </div>
 
-                {/* Step Content */}
-                <div className="pb-8 pt-2">
-                  <h3 className="text-sm font-extrabold uppercase tracking-wide text-slate-900">
+                {/* Step Content Card */}
+                <div className="mb-5 flex-1 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs transition hover:shadow-sm">
+                  <h3 className="text-sm font-extrabold uppercase tracking-wide text-emerald-800">
                     {item.title}
                   </h3>
                   <p className="mt-1 text-sm leading-relaxed text-slate-600">{item.desc}</p>
