@@ -105,7 +105,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const id = setTimeout(() => {
       void refreshUser();
     }, 0);
-    return () => clearTimeout(id);
+    const poll = setInterval(() => {
+      void refreshUser();
+    }, 20000);
+    return () => {
+      clearTimeout(id);
+      clearInterval(poll);
+    };
   }, [refreshUser]);
 
   const markNotificationsRead = async () => {

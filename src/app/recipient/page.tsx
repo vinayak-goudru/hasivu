@@ -3,8 +3,17 @@
 import React, { useEffect, useState, useCallback } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, CheckCircle2, Loader2, MapPin, ShieldCheck } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Loader2,
+  MapPin,
+  MessageCircle,
+  Navigation,
+  ShieldCheck,
+} from "lucide-react";
 import { useApp } from "@/components/AppProvider";
+import { getWhatsAppUrl } from "@/lib/client-helpers";
 
 const FoodMap = dynamic(() => import("@/components/FoodMap"), { ssr: false });
 
@@ -19,6 +28,7 @@ interface PublicListing {
   collectBefore: string;
   storageCondition: string;
   allergens: string;
+  photoUrl?: string | null;
   areaName: string;
   exactAddress: string | null;
   latitude: number;
@@ -56,6 +66,8 @@ export default function RecipientDashboard() {
   const [myRequests, setMyRequests] = useState<MyRequest[]>([]);
   const [category, setCategory] = useState("ALL");
   const [dietaryType, setDietaryType] = useState("ALL");
+  const [maxDistance, setMaxDistance] = useState("ALL");
+  const [gpsLocation, setGpsLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [portionInputs, setPortionInputs] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
@@ -64,8 +76,8 @@ export default function RecipientDashboard() {
     const params = new URLSearchParams({
       category,
       dietaryType,
-      lat: "12.9784",
-      lng: "77.6408",
+      lat: String(gpsLocation?.lat ?? 12.9784),
+      lng: String(gpsLocation?.lng ?? 77.6408),
     });
     const [lRes, rRes] = await Promise.all([
       fetch(`/api/listings?${params.toString()}`),
@@ -79,7 +91,7 @@ export default function RecipientDashboard() {
       const rd = await rRes.json();
       setMyRequests(rd.requests || []);
     }
-  }, [category, dietaryType]);
+  }, [category, dietaryType, gpsLocation]);
 
   useEffect(() => {
     if (!loadingUser && (!user || (user.role !== "RECIPIENT" && user.role !== "ADMIN"))) {
@@ -88,9 +100,29 @@ export default function RecipientDashboard() {
       const id = setTimeout(() => {
         void loadData();
       }, 0);
-      return () => clearTimeout(id);
+      const poll = setInterval(() => {
+        void loadData();
+      }, 15000);
+      return () => {
+        clearTimeout(id);
+        clearInterval(poll);
+      };
     }
   }, [user, loadingUser, router, loadData]);
+
+  const handleUseGps = () => {
+    if (!navigator.geolocation) {
+      setErr("GPS is not supported by this browser.");
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setGpsLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        setMsg("Using your live GPS location for distance calculation.");
+      },
+      () => setErr("Unable to access GPS. Please allow location permission.")
+    );
+  };
 
   const handleRequest = async (listing: PublicListing) => {
     setMsg("");
@@ -147,6 +179,10 @@ export default function RecipientDashboard() {
   }
 
   const isVerified = user.organisation?.verificationStatus === "VERIFIED";
+  const visibleListings =
+    maxDistance === "ALL"
+      ? listings
+      : listings.filter((l) => l.distanceKm !== null && l.distanceKm <= Number(maxDistance));
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
@@ -162,9 +198,7 @@ export default function RecipientDashboard() {
 
         <div
           className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold ${
-            isVerified
-              ? "bg-emerald-100 text-emerald-800"
-              : "bg-amber-100 text-amber-900"
+            isVerified ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"
           }`}
         >
           <ShieldCheck className="h-4 w-4" />
@@ -192,7 +226,25 @@ export default function RecipientDashboard() {
       <section className="rounded-2xl border border-slate-200 bg-white p-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-lg font-bold text-slate-900">{t.nearbyFood}</h2>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={handleUseGps}
+              className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
+            >
+              <Navigation className="h-3.5 w-3.5" />
+              {gpsLocation ? "GPS Active" : "Use My GPS"}
+            </button>
+            <select
+              value={maxDistance}
+              onChange={(e) => setMaxDistance(e.target.value)}
+              className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+            >
+              <option value="ALL">Any Distance</option>
+              <option value="5">Within 5 km</option>
+              <option value="10">Within 10 km</option>
+              <option value="25">Within 25 km</option>
+            </select>
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
@@ -217,60 +269,68 @@ export default function RecipientDashboard() {
           </div>
         </div>
 
-        <FoodMap listings={listings} />
+        <FoodMap listings={visibleListings} userLocation={gpsLocation} />
 
         <div className="mt-5 grid gap-4 md:grid-cols-2">
-          {listings.length === 0 ? (
+          {visibleListings.length === 0 ? (
             <p className="text-sm text-slate-500">No matching surplus listings available right now.</p>
           ) : (
-            listings.map((l) => (
-              <div key={l.id} className="rounded-xl border border-slate-200 p-4">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <h3 className="font-bold text-slate-900">{l.title}</h3>
-                    <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-500">
-                      <MapPin className="h-3.5 w-3.5 text-emerald-600" />
-                      {l.areaName} {l.distanceKm !== null ? `(~${l.distanceKm} km)` : ""}
-                    </p>
+            visibleListings.map((l) => (
+              <div key={l.id} className="overflow-hidden rounded-xl border border-slate-200">
+                {l.photoUrl && (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img src={l.photoUrl} alt={l.title} className="h-36 w-full object-cover" />
+                )}
+                <div className="p-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <h3 className="font-bold text-slate-900">{l.title}</h3>
+                      <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-500">
+                        <MapPin className="h-3.5 w-3.5 text-emerald-600" />
+                        {l.areaName} {l.distanceKm !== null ? `(~${l.distanceKm} km)` : ""}
+                      </p>
+                    </div>
+                    <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
+                      {l.remainingPortions} portions
+                    </span>
                   </div>
-                  <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
-                    {l.remainingPortions} portions
-                  </span>
-                </div>
 
-                <div className="mt-2 flex flex-wrap gap-2 text-[11px] text-slate-600">
-                  <span className="rounded bg-slate-100 px-2 py-0.5">{l.dietaryType}</span>
-                  <span className="rounded bg-slate-100 px-2 py-0.5">Storage: {l.storageCondition}</span>
-                  <span className="rounded bg-amber-50 px-2 py-0.5 text-amber-900">
-                    Allergens: {l.allergens}
-                  </span>
-                </div>
+                  <div className="mt-2 flex flex-wrap gap-2 text-[11px] text-slate-600">
+                    <span className="rounded bg-slate-100 px-2 py-0.5">{l.dietaryType}</span>
+                    <span className="rounded bg-slate-100 px-2 py-0.5">
+                      Storage: {l.storageCondition}
+                    </span>
+                    <span className="rounded bg-amber-50 px-2 py-0.5 text-amber-900">
+                      Allergens: {l.allergens}
+                    </span>
+                  </div>
 
-                <div className="mt-3 flex items-center gap-2">
-                  <input
-                    type="number"
-                    min={1}
-                    max={l.remainingPortions}
-                    value={portionInputs[l.id] ?? String(l.remainingPortions)}
-                    onChange={(e) =>
-                      setPortionInputs((p) => ({ ...p, [l.id]: e.target.value }))
-                    }
-                    className="w-20 rounded-lg border border-slate-300 px-2 py-1.5 text-xs"
-                  />
-                  <button
-                    disabled={!isVerified}
-                    onClick={() => handleRequest(l)}
-                    className="flex-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-40"
-                  >
-                    {t.requestFood}
-                  </button>
-                  <button
-                    onClick={() => handleReport(l.id)}
-                    className="rounded-lg border border-slate-200 p-1.5 text-slate-500 hover:bg-red-50 hover:text-red-600"
-                    title={t.reportIssue}
-                  >
-                    <AlertTriangle className="h-4 w-4" />
-                  </button>
+                  <div className="mt-3 flex items-center gap-2">
+                    <input
+                      type="number"
+                      min={1}
+                      max={l.remainingPortions}
+                      value={portionInputs[l.id] ?? String(l.remainingPortions)}
+                      onChange={(e) =>
+                        setPortionInputs((p) => ({ ...p, [l.id]: e.target.value }))
+                      }
+                      className="w-20 rounded-lg border border-slate-300 px-2 py-1.5 text-xs"
+                    />
+                    <button
+                      disabled={!isVerified}
+                      onClick={() => handleRequest(l)}
+                      className="flex-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-40"
+                    >
+                      {t.requestFood}
+                    </button>
+                    <button
+                      onClick={() => handleReport(l.id)}
+                      className="rounded-lg border border-slate-200 p-1.5 text-slate-500 hover:bg-red-50 hover:text-red-600"
+                      title={t.reportIssue}
+                    >
+                      <AlertTriangle className="h-4 w-4" />
+                    </button>
+                  </div>
                 </div>
               </div>
             ))
@@ -292,27 +352,43 @@ export default function RecipientDashboard() {
               >
                 <div>
                   <p className="text-sm font-bold text-slate-900">
-                    {r.listing.title} ({r.requestedPortions} portions)
+                    {r.listing?.title} ({r.requestedPortions} portions)
                   </p>
                   <p className="mt-0.5 text-xs text-slate-600">
                     Status: <strong>{r.status}</strong> • Pickup: {r.pickup?.status || "N/A"}
                   </p>
-                  {r.listing.exactAddress && (
+                  {r.listing?.exactAddress && (
                     <p className="mt-1 text-xs font-semibold text-emerald-800">
                       Exact Address: {r.listing.exactAddress} • Donor: {r.listing.donor.phone}
                     </p>
                   )}
                 </div>
 
-                {r.pickup && r.pickup.status !== "DELIVERED" && r.status === "ACCEPTED" && (
-                  <button
-                    onClick={() => handleConfirmDelivery(r.pickup!.id)}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
-                  >
-                    <CheckCircle2 className="h-3.5 w-3.5" />
-                    {t.confirmDelivery}
-                  </button>
-                )}
+                <div className="flex flex-wrap items-center gap-2">
+                  {r.listing?.exactAddress && r.listing?.donor?.phone && (
+                    <a
+                      href={getWhatsAppUrl(
+                        r.listing.donor.phone,
+                        `Hello ${r.listing.donor.name}, we are on the way to collect "${r.listing.title}" (${r.requestedPortions} portions) via Hasuvu.`
+                      )}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
+                    >
+                      <MessageCircle className="h-3.5 w-3.5" />
+                      WhatsApp Donor
+                    </a>
+                  )}
+                  {r.pickup && r.pickup.status !== "DELIVERED" && r.status === "ACCEPTED" && (
+                    <button
+                      onClick={() => handleConfirmDelivery(r.pickup!.id)}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                    >
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      {t.confirmDelivery}
+                    </button>
+                  )}
+                </div>
               </div>
             ))
           )}

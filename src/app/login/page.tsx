@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
 import {
+  firebaseResetPassword,
   firebaseSignInEmail,
   firebaseSignInGoogle,
   isFirebaseConfigured,
@@ -18,6 +19,7 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(false);
 
   const firebaseEnabled = isFirebaseConfigured();
@@ -94,12 +96,35 @@ export default function LoginPage() {
     }
   };
 
+  const handleForgotPassword = async () => {
+    setError("");
+    setNotice("");
+    if (!email.trim()) {
+      setError("Please enter your email address above first.");
+      return;
+    }
+    setLoading(true);
+    try {
+      await firebaseResetPassword(email.trim());
+      setNotice("If an account exists for that email, a password reset link has been sent.");
+    } catch (err) {
+      setError(getSafeAuthMessage(err));
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="mx-auto max-w-md px-4 py-12">
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
         <h1 className="text-2xl font-bold text-slate-900">{t.login}</h1>
         <p className="mt-1 text-sm text-slate-600">{t.brandTagline}</p>
 
+        {notice && (
+          <div className="mt-4 rounded-xl bg-emerald-50 px-3 py-2.5 text-xs font-medium text-emerald-800">
+            {notice}
+          </div>
+        )}
         {error && (
           <div className="mt-4 rounded-xl bg-red-50 px-3 py-2.5 text-xs font-medium text-red-700">
             {error}
@@ -119,7 +144,18 @@ export default function LoginPage() {
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-700">Password</label>
+            <div className="flex items-center justify-between">
+              <label className="block text-xs font-semibold text-slate-700">Password</label>
+              {firebaseEnabled && (
+                <button
+                  type="button"
+                  onClick={handleForgotPassword}
+                  className="text-xs font-semibold text-emerald-700 hover:underline"
+                >
+                  Forgot password?
+                </button>
+              )}
+            </div>
             <input
               type="password"
               required

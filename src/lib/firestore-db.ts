@@ -129,6 +129,7 @@ export interface DbFoodListing {
   allergens: string;
   dietaryNotes: string | null;
   safetyChecklistConfirmed: boolean;
+  photoUrl?: string | null;
   areaName: string;
   exactAddress: string;
   latitude: number;

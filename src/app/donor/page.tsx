@@ -2,8 +2,18 @@
 
 import React, { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, KeyRound, Loader2, PlusCircle, ShieldAlert } from "lucide-react";
+import {
+  Camera,
+  CheckCircle2,
+  KeyRound,
+  Loader2,
+  MapPin,
+  MessageCircle,
+  PlusCircle,
+  ShieldAlert,
+} from "lucide-react";
 import { useApp } from "@/components/AppProvider";
+import { compressImageToDataUrl, getWhatsAppUrl } from "@/lib/client-helpers";
 
 const AREA_PRESETS: Record<string, { lat: number; lng: number }> = {
   "MG Road, Bengaluru": { lat: 12.9756, lng: 77.6066 },
@@ -24,6 +34,7 @@ interface Listing {
   collectBefore: string;
   storageCondition: string;
   allergens: string;
+  photoUrl?: string | null;
   areaName: string;
   status: string;
 }
@@ -69,6 +80,8 @@ export default function DonorDashboard() {
   const [dietaryNotes, setDietaryNotes] = useState("");
   const [areaName, setAreaName] = useState("MG Road, Bengaluru");
   const [exactAddress, setExactAddress] = useState("");
+  const [gpsCoords, setGpsCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [checks, setChecks] = useState([false, false, false, false]);
 
   const loadData = useCallback(async () => {
@@ -93,11 +106,42 @@ export default function DonorDashboard() {
       const id = setTimeout(() => {
         void loadData();
       }, 0);
-      return () => clearTimeout(id);
+      const poll = setInterval(() => {
+        void loadData();
+      }, 15000);
+      return () => {
+        clearTimeout(id);
+        clearInterval(poll);
+      };
     }
   }, [user, loadingUser, router, loadData]);
 
   const allChecked = checks.every(Boolean);
+
+  const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const compressed = await compressImageToDataUrl(file);
+      setPhotoUrl(compressed);
+    } catch {
+      setErr("Could not process that image. Please choose a JPG or PNG photo.");
+    }
+  };
+
+  const handleUseGps = () => {
+    if (!navigator.geolocation) {
+      setErr("GPS is not supported by this browser.");
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setGpsCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        setMsg("GPS coordinates captured for pickup location.");
+      },
+      () => setErr("Unable to access GPS. Please allow location permission.")
+    );
+  };
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -109,7 +153,7 @@ export default function DonorDashboard() {
     }
 
     const collectBefore = new Date(Date.now() + Number(hoursValid) * 3600 * 1000).toISOString();
-    const coords = AREA_PRESETS[areaName] || { lat: 12.9716, lng: 77.5946 };
+    const coords = gpsCoords || AREA_PRESETS[areaName] || { lat: 12.9716, lng: 77.5946 };
 
     const res = await fetch("/api/listings", {
       method: "POST",
@@ -125,6 +169,7 @@ export default function DonorDashboard() {
         allergens,
         dietaryNotes,
         safetyChecklistConfirmed: true,
+        photoUrl,
         areaName,
         exactAddress,
         latitude: coords.lat,
@@ -142,6 +187,8 @@ export default function DonorDashboard() {
     setShowForm(false);
     setTitle("");
     setExactAddress("");
+    setPhotoUrl(null);
+    setGpsCoords(null);
     setChecks([false, false, false, false]);
     loadData();
   };
@@ -313,17 +360,27 @@ export default function DonorDashboard() {
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <select
-              value={areaName}
-              onChange={(e) => setAreaName(e.target.value)}
-              className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
-            >
-              {Object.keys(AREA_PRESETS).map((a) => (
-                <option key={a} value={a}>
-                  {a}
-                </option>
-              ))}
-            </select>
+            <div className="flex gap-2">
+              <select
+                value={areaName}
+                onChange={(e) => setAreaName(e.target.value)}
+                className="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm"
+              >
+                {Object.keys(AREA_PRESETS).map((a) => (
+                  <option key={a} value={a}>
+                    {a}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={handleUseGps}
+                className="inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
+              >
+                <MapPin className="h-3.5 w-3.5" />
+                {gpsCoords ? "GPS Ready" : "Use GPS"}
+              </button>
+            </div>
             <input
               required
               value={exactAddress}
@@ -331,6 +388,32 @@ export default function DonorDashboard() {
               placeholder="Exact Pickup Address (Hidden until NGO accepted)"
               className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
             />
+          </div>
+
+          {/* Food Photo Upload */}
+          <div className="flex flex-wrap items-center gap-4 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100">
+              <Camera className="h-4 w-4 text-emerald-600" />
+              {photoUrl ? "Change Food Photo" : "Upload Food Photo (Optional)"}
+              <input type="file" accept="image/*" onChange={handlePhotoChange} className="hidden" />
+            </label>
+            {photoUrl && (
+              <div className="flex items-center gap-2">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={photoUrl}
+                  alt="Food preview"
+                  className="h-12 w-12 rounded-lg object-cover ring-1 ring-slate-300"
+                />
+                <button
+                  type="button"
+                  onClick={() => setPhotoUrl(null)}
+                  className="text-xs font-medium text-red-600 hover:underline"
+                >
+                  Remove
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Mandatory Safety Checklist */}
@@ -391,13 +474,13 @@ export default function DonorDashboard() {
               >
                 <div>
                   <p className="text-sm font-bold text-slate-900">
-                    {r.recipient.organisation?.organisationName || r.recipient.name}
+                    {r.recipient?.organisation?.organisationName || r.recipient?.name}
                     <span className="ml-2 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">
                       {r.requestedPortions} portions
                     </span>
                   </p>
                   <p className="mt-0.5 text-xs text-slate-600">
-                    Listing: {r.listing.title} • Window: {r.pickupWindow}
+                    Listing: {r.listing?.title} • Window: {r.pickupWindow}
                   </p>
                   {r.notes && <p className="mt-1 text-xs italic text-slate-500">“{r.notes}”</p>}
                   {r.pickup?.handoverOtpCode && (
@@ -409,7 +492,21 @@ export default function DonorDashboard() {
                   )}
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  {r.recipient?.phone && (
+                    <a
+                      href={getWhatsAppUrl(
+                        r.recipient.phone,
+                        `Hello from Hasuvu! Regarding ${r.requestedPortions} portions of "${r.listing?.title}".`
+                      )}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
+                    >
+                      <MessageCircle className="h-3.5 w-3.5" />
+                      WhatsApp
+                    </a>
+                  )}
                   {r.status === "PENDING" ? (
                     <>
                       <button
@@ -443,30 +540,36 @@ export default function DonorDashboard() {
         <h2 className="text-lg font-bold text-slate-900">{t.activeListings}</h2>
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           {listings.map((l) => (
-            <div key={l.id} className="rounded-xl border border-slate-200 p-4">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <h3 className="font-bold text-slate-900">{l.title}</h3>
-                  <p className="text-xs text-slate-500">
-                    {l.areaName} • {l.category} • {l.dietaryType}
-                  </p>
-                </div>
-                <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
-                  {l.status}
-                </span>
-              </div>
-              <p className="mt-2 text-xs text-slate-700">
-                Remaining: <strong>{l.remainingPortions}</strong> / {l.totalPortions} portions ({l.quantityKg} kg)
-              </p>
-              <p className="mt-1 text-xs text-slate-500">Allergens: {l.allergens}</p>
-              {(l.status === "AVAILABLE" || l.status === "PARTIALLY_CLAIMED") && (
-                <button
-                  onClick={() => handleCancelListing(l.id)}
-                  className="mt-3 text-xs font-semibold text-red-600 hover:underline"
-                >
-                  Cancel Listing
-                </button>
+            <div key={l.id} className="overflow-hidden rounded-xl border border-slate-200">
+              {l.photoUrl && (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img src={l.photoUrl} alt={l.title} className="h-36 w-full object-cover" />
               )}
+              <div className="p-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 className="font-bold text-slate-900">{l.title}</h3>
+                    <p className="text-xs text-slate-500">
+                      {l.areaName} • {l.category} • {l.dietaryType}
+                    </p>
+                  </div>
+                  <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
+                    {l.status}
+                  </span>
+                </div>
+                <p className="mt-2 text-xs text-slate-700">
+                  Remaining: <strong>{l.remainingPortions}</strong> / {l.totalPortions} portions ({l.quantityKg} kg)
+                </p>
+                <p className="mt-1 text-xs text-slate-500">Allergens: {l.allergens}</p>
+                {(l.status === "AVAILABLE" || l.status === "PARTIALLY_CLAIMED") && (
+                  <button
+                    onClick={() => handleCancelListing(l.id)}
+                    className="mt-3 text-xs font-semibold text-red-600 hover:underline"
+                  >
+                    Cancel Listing
+                  </button>
+                )}
+              </div>
             </div>
           ))}
         </div>

@@ -9,6 +9,7 @@ import {
   GoogleAuthProvider,
   signInWithPopup,
   signOut,
+  sendPasswordResetEmail,
 } from "firebase/auth";
 
 const firebaseConfig = {
@@ -71,4 +72,9 @@ export async function firebaseSignOut(): Promise<void> {
   } catch {
     // Ignore client sign-out errors
   }
+}
+
+export async function firebaseResetPassword(email: string): Promise<void> {
+  const auth = getFirebaseAuth();
+  await sendPasswordResetEmail(auth, email);
 }

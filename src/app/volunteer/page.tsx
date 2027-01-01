@@ -2,8 +2,9 @@
 
 import React, { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, KeyRound, Loader2, Navigation, Truck } from "lucide-react";
+import { CheckCircle2, KeyRound, Loader2, MessageCircle, Navigation, Truck } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
+import { getWhatsAppUrl } from "@/lib/client-helpers";
 
 interface PickupItem {
   id: string;
@@ -52,7 +53,13 @@ export default function VolunteerDashboard() {
       const id = setTimeout(() => {
         void loadPickups();
       }, 0);
-      return () => clearTimeout(id);
+      const poll = setInterval(() => {
+        void loadPickups();
+      }, 15000);
+      return () => {
+        clearTimeout(id);
+        clearInterval(poll);
+      };
     }
   }, [user, loadingUser, router, loadPickups]);
 
@@ -115,11 +122,12 @@ export default function VolunteerDashboard() {
               >
                 <div>
                   <p className="font-bold text-slate-900">
-                    {p.request.listing.title} ({p.request.requestedPortions} portions)
+                    {p.request?.listing?.title} ({p.request?.requestedPortions} portions)
                   </p>
                   <p className="text-xs text-slate-600">
-                    From: {p.request.listing.areaName} → To:{" "}
-                    {p.request.recipient.organisation?.organisationName || p.request.recipient.name}
+                    From: {p.request?.listing?.areaName} → To:{" "}
+                    {p.request?.recipient?.organisation?.organisationName ||
+                      p.request?.recipient?.name}
                   </p>
                 </div>
                 <button
@@ -147,29 +155,61 @@ export default function VolunteerDashboard() {
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <p className="font-bold text-slate-900">
-                      {p.request.listing.title} ({p.request.requestedPortions} portions)
+                      {p.request?.listing?.title} ({p.request?.requestedPortions} portions)
                     </p>
                     <p className="mt-1 text-xs text-slate-700">
-                      <strong>Pickup:</strong> {p.request.listing.exactAddress} (
-                      {p.request.listing.donor.phone})
+                      <strong>Pickup:</strong> {p.request?.listing?.exactAddress} (
+                      {p.request?.listing?.donor?.phone})
                     </p>
                     <p className="mt-0.5 text-xs text-slate-700">
                       <strong>Deliver to:</strong>{" "}
-                      {p.request.recipient.organisation?.organisationName || p.request.recipient.name}{" "}
-                      — {p.request.recipient.organisation?.address} ({p.request.recipient.phone})
+                      {p.request?.recipient?.organisation?.organisationName ||
+                        p.request?.recipient?.name}{" "}
+                      — {p.request?.recipient?.organisation?.address} (
+                      {p.request?.recipient?.phone})
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-2">
-                    <a
-                      href={`https://www.openstreetmap.org/?mlat=${p.request.listing.latitude}&mlon=${p.request.listing.longitude}#map=16/${p.request.listing.latitude}/${p.request.listing.longitude}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
-                    >
-                      <Navigation className="h-3.5 w-3.5 text-emerald-600" />
-                      Map
-                    </a>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {p.request?.listing?.donor?.phone && (
+                      <a
+                        href={getWhatsAppUrl(
+                          p.request.listing.donor.phone,
+                          `Hello ${p.request.listing.donor.name}, I am the Hasuvu volunteer picking up "${p.request.listing.title}".`
+                        )}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
+                      >
+                        <MessageCircle className="h-3.5 w-3.5" />
+                        Donor
+                      </a>
+                    )}
+                    {p.request?.recipient?.phone && (
+                      <a
+                        href={getWhatsAppUrl(
+                          p.request.recipient.phone,
+                          `Hello, I am the Hasuvu volunteer delivering "${p.request?.listing?.title}" (${p.request.requestedPortions} portions).`
+                        )}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-1.5 text-xs font-semibold text-sky-800 hover:bg-sky-100"
+                      >
+                        <MessageCircle className="h-3.5 w-3.5" />
+                        NGO
+                      </a>
+                    )}
+                    {p.request?.listing && (
+                      <a
+                        href={`https://www.openstreetmap.org/?mlat=${p.request.listing.latitude}&mlon=${p.request.listing.longitude}#map=16/${p.request.listing.latitude}/${p.request.listing.longitude}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                      >
+                        <Navigation className="h-3.5 w-3.5 text-emerald-600" />
+                        Map
+                      </a>
+                    )}
                     <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-800">
                       {p.status}
                     </span>

@@ -13,28 +13,50 @@ interface MapListing {
   dietaryType: string;
 }
 
-export default function FoodMap({ listings }: { listings: MapListing[] }) {
+export default function FoodMap({
+  listings,
+  userLocation,
+}: {
+  listings: MapListing[];
+  userLocation?: { lat: number; lng: number } | null;
+}) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
 
   useEffect(() => {
     if (!containerRef.current) return;
 
+    const centerLat = userLocation?.lat ?? 12.9716;
+    const centerLng = userLocation?.lng ?? 77.5946;
+
     if (!mapRef.current) {
-      mapRef.current = L.map(containerRef.current).setView([12.9716, 77.5946], 11);
+      mapRef.current = L.map(containerRef.current).setView([centerLat, centerLng], 12);
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         attribution: "&copy; OpenStreetMap contributors",
       }).addTo(mapRef.current);
+    } else if (userLocation) {
+      mapRef.current.setView([centerLat, centerLng], 12);
     }
 
     const map = mapRef.current;
 
-    // Clear existing markers
     map.eachLayer((layer) => {
       if (layer instanceof L.CircleMarker) {
         map.removeLayer(layer);
       }
     });
+
+    if (userLocation) {
+      L.circleMarker([userLocation.lat, userLocation.lng], {
+        radius: 8,
+        color: "#1d4ed8",
+        fillColor: "#3b82f6",
+        fillOpacity: 0.9,
+        weight: 2,
+      })
+        .addTo(map)
+        .bindPopup("<strong>Your Current GPS Location</strong>");
+    }
 
     listings.forEach((item) => {
       const marker = L.circleMarker([item.latitude, item.longitude], {
@@ -53,7 +75,7 @@ export default function FoodMap({ listings }: { listings: MapListing[] }) {
         </div>`
       );
     });
-  }, [listings]);
+  }, [listings, userLocation]);
 
   return (
     <div

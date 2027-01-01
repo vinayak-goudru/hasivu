@@ -180,6 +180,7 @@ export async function POST(req: NextRequest) {
       allergens,
       dietaryNotes,
       safetyChecklistConfirmed,
+      photoUrl,
       areaName,
       exactAddress,
       latitude,
@@ -225,6 +226,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const safePhotoUrl =
+      typeof photoUrl === "string" &&
+      (photoUrl.startsWith("data:image/") || photoUrl.startsWith("https://")) &&
+      photoUrl.length <= 450000
+        ? photoUrl
+        : null;
+
     const now = new Date().toISOString();
     const listing = await createRecord<DbFoodListing>("food_listings", {
       donorId: user.id,
@@ -240,6 +248,7 @@ export async function POST(req: NextRequest) {
       allergens: String(allergens || "None declared").trim(),
       dietaryNotes: dietaryNotes ? String(dietaryNotes).trim() : null,
       safetyChecklistConfirmed: true,
+      photoUrl: safePhotoUrl,
       areaName: String(areaName).trim(),
       exactAddress: String(exactAddress).trim(),
       latitude: Number(latitude) || 12.9716,
