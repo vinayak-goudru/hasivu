@@ -40,7 +40,7 @@ export function HasuvuWordmark({ size = "sm" }: { size?: "sm" | "lg" }) {
           isLg ? "text-4xl sm:text-5xl" : "text-xl sm:text-2xl"
         }`}
       >
-        hasuv
+        hasiv
         <span className="relative inline-block">
           u
           <span
@@ -56,7 +56,7 @@ export function HasuvuWordmark({ size = "sm" }: { size?: "sm" | "lg" }) {
           isLg ? "mt-2 text-[10px] sm:text-xs" : "mt-0.5 text-[8px]"
         }`}
       >
-        BY HASUVU FOUNDATION
+        BY HASIVU FOUNDATION
       </span>
     </span>
   );

@@ -4,7 +4,7 @@ import { AppProvider } from "@/components/AppProvider";
 import { Navbar } from "@/components/Navbar";
 
 export const metadata: Metadata = {
-  title: "Hasuvu — Share Food. Stop Hunger.",
+  title: "Hasivu — Share Food. Stop Hunger.",
   description:
     "Connect safe surplus food from donors with verified NGOs, shelters, and trained volunteers.",
   manifest: "/manifest.webmanifest",

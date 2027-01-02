@@ -74,21 +74,21 @@ const PROGRAMS = [
 const STORIES = [
   {
     title: "Bengaluru hostel network expansion",
-    author: "Hasuvu Field Team",
+    author: "Hasivu Field Team",
     date: "Oct 26, 2026",
     readTime: "3 min read",
     image: "/images/children-meal.jpg",
   },
   {
     title: "Zero-waste community kitchen launch",
-    author: "Hasuvu Impact Desk",
+    author: "Hasivu Impact Desk",
     date: "Oct 21, 2026",
     readTime: "4 min read",
     image: "/images/hero-community.jpg",
   },
   {
     title: "The other half of food rescue",
-    author: "Hasuvu Volunteers",
+    author: "Hasivu Volunteers",
     date: "Aug 29, 2026",
     readTime: "3 min read",
     image: "/images/slide-2.jpg",
@@ -163,7 +163,7 @@ export default function HomePage() {
       {/* 3. Bold Vision Statement + 4 Stat Cards */}
       <section className="mx-auto max-w-6xl px-4 py-16 text-center sm:px-6 lg:py-24">
         <h2 className="mx-auto max-w-3xl text-3xl font-bold leading-snug tracking-tight text-[#1C1C1C] sm:text-5xl">
-          Hasuvu is powered by millions of Indians with one bold vision:{" "}
+          Hasivu is powered by millions of Indians with one bold vision:{" "}
           <span className="text-[#E23744]">make India hunger-free</span>
         </h2>
 
@@ -266,7 +266,7 @@ export default function HomePage() {
                   href={primaryHref}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-[#1C1C1C] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-black"
                 >
-                  hasuvu donor
+                  hasivu donor
                   <ChevronRight className="h-4 w-4" />
                 </Link>
                 <Link
@@ -296,7 +296,7 @@ export default function HomePage() {
                 <div className="mx-auto mb-2.5 h-1.5 w-12 rounded-full bg-slate-200" />
                 <div className="rounded-2xl bg-[#FFF5F6] p-3 text-center">
                   <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                    hasuvu impact
+                    hasivu impact
                   </p>
                   <p className="mt-1 text-xs font-semibold text-[#1C1C1C]">
                     Hi, you served
@@ -409,7 +409,7 @@ export default function HomePage() {
           <div>
             <HasuvuWordmark size="sm" />
             <p className="mt-3 max-w-xs text-xs leading-relaxed text-slate-500">
-              Hasuvu connects safe surplus food from kitchens and events with
+              Hasivu connects safe surplus food from kitchens and events with
               verified NGOs, shelters, and trained volunteers across India.
             </p>
           </div>
@@ -433,7 +433,7 @@ export default function HomePage() {
           </div>
         </div>
         <div className="mx-auto mt-8 max-w-6xl border-t border-slate-200/70 px-4 pt-6 text-xs text-slate-400 sm:px-6">
-          © 2027 Hasuvu Foundation. All rights reserved.
+          © 2027 Hasivu Foundation. All rights reserved.
         </div>
       </footer>
     </div>
