@@ -145,6 +145,8 @@ export interface DbDonationRequest {
   pickupWindow: string;
   notes: string | null;
   status: string;
+  rating?: number | null;
+  feedback?: string | null;
   requestedAt: string;
   respondedAt?: string | null;
 }

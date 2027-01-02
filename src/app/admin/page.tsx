@@ -41,12 +41,21 @@ interface AuditItem {
   actor: { name: string; role: string };
 }
 
+interface AdminListing {
+  id: string;
+  title: string;
+  category: string;
+  status: string;
+  totalPortions: number;
+}
+
 export default function AdminDashboard() {
   const { user, loadingUser, t } = useApp();
   const router = useRouter();
   const [orgs, setOrgs] = useState<AdminOrg[]>([]);
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [reports, setReports] = useState<AdminReport[]>([]);
+  const [listings, setListings] = useState<AdminListing[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditItem[]>([]);
   const [msg, setMsg] = useState("");
 
@@ -57,6 +66,7 @@ export default function AdminDashboard() {
       setOrgs(data.organisations || []);
       setUsers(data.users || []);
       setReports(data.reports || []);
+      setListings(data.listings || []);
       setAuditLogs(data.auditLogs || []);
     }
   }, []);
@@ -132,6 +142,30 @@ export default function AdminDashboard() {
           {msg}
         </div>
       )}
+
+      {/* Admin Analytics Summary */}
+      <section className="grid grid-cols-2 gap-4 md:grid-cols-4">
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+          <p className="text-xs font-semibold uppercase text-slate-500">Total Accounts</p>
+          <p className="mt-1 text-2xl font-extrabold text-slate-900">{users.length}</p>
+        </div>
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+          <p className="text-xs font-semibold uppercase text-slate-500">Pending NGOs</p>
+          <p className="mt-1 text-2xl font-extrabold text-amber-600">
+            {orgs.filter((o) => o.verificationStatus === "PENDING").length}
+          </p>
+        </div>
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+          <p className="text-xs font-semibold uppercase text-slate-500">Recent Listings</p>
+          <p className="mt-1 text-2xl font-extrabold text-emerald-700">{listings.length}</p>
+        </div>
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+          <p className="text-xs font-semibold uppercase text-slate-500">Open Reports</p>
+          <p className="mt-1 text-2xl font-extrabold text-red-600">
+            {reports.filter((r) => r.resolutionStatus === "OPEN").length}
+          </p>
+        </div>
+      </section>
 
       {/* Verification Queue */}
       <section className="rounded-2xl border border-slate-200 bg-white p-6">

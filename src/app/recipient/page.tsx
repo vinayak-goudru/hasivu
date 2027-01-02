@@ -5,12 +5,14 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
+  Award,
   CheckCircle2,
   Loader2,
   MapPin,
   MessageCircle,
   Navigation,
   ShieldCheck,
+  Star,
 } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
 import { getWhatsAppUrl } from "@/lib/client-helpers";
@@ -45,6 +47,8 @@ interface MyRequest {
   requestedPortions: number;
   pickupWindow: string;
   status: string;
+  rating?: number | null;
+  feedback?: string | null;
   listing: {
     id: string;
     title: string;
@@ -167,6 +171,19 @@ export default function RecipientDashboard() {
       body: JSON.stringify({ listingId, issueType: "UNSAFE_FOOD", notes }),
     });
     if (res.ok) setMsg("Safety report submitted to admin team.");
+  };
+
+  const handleRateDonation = async (requestId: string, rating: number) => {
+    const feedback = window.prompt(`Optional feedback for ${rating}/5 stars:`) || "";
+    const res = await fetch("/api/feedback", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ requestId, rating, feedback }),
+    });
+    if (res.ok) {
+      setMsg("Thank you! Your rating & feedback were recorded.");
+      loadData();
+    }
   };
 
   if (loadingUser || !user) {
@@ -390,6 +407,40 @@ export default function RecipientDashboard() {
                       <CheckCircle2 className="h-3.5 w-3.5" />
                       {t.confirmDelivery}
                     </button>
+                  )}
+                  {(r.status === "COMPLETED" || r.pickup?.status === "DELIVERED") && (
+                    <>
+                      <a
+                        href={`/api/certificate?requestId=${r.id}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100"
+                      >
+                        <Award className="h-3.5 w-3.5" />
+                        Certificate
+                      </a>
+                      {r.rating ? (
+                        <span className="inline-flex items-center gap-1 rounded-lg bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-900">
+                          <Star className="h-3.5 w-3.5 fill-amber-500 text-amber-600" />
+                          {r.rating}/5
+                        </span>
+                      ) : (
+                        <div className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1">
+                          <span className="text-[11px] font-medium text-slate-600">Rate:</span>
+                          {[1, 2, 3, 4, 5].map((star) => (
+                            <button
+                              key={star}
+                              type="button"
+                              onClick={() => handleRateDonation(r.id, star)}
+                              className="text-slate-300 hover:text-amber-500"
+                              title={`Rate ${star} stars`}
+                            >
+                              <Star className="h-3.5 w-3.5 fill-current" />
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </>
                   )}
                 </div>
               </div>

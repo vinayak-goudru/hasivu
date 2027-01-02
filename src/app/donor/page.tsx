@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import {
+  Award,
   CalendarClock,
   Camera,
   CheckCircle2,
@@ -12,9 +13,11 @@ import {
   MessageCircle,
   PlusCircle,
   ShieldAlert,
+  Star,
   Trash2,
 } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
+import { QrBadge } from "@/components/QrBadge";
 import { compressImageToDataUrl, getWhatsAppUrl } from "@/lib/client-helpers";
 
 const AREA_PRESETS: Record<string, { lat: number; lng: number }> = {
@@ -47,6 +50,8 @@ interface DonorRequest {
   pickupWindow: string;
   notes?: string;
   status: string;
+  rating?: number | null;
+  feedback?: string | null;
   listing: { id: string; title: string; remainingPortions: number };
   recipient: {
     name: string;
@@ -649,15 +654,37 @@ export default function DonorDashboard() {
                   </p>
                   {r.notes && <p className="mt-1 text-xs italic text-slate-500">“{r.notes}”</p>}
                   {r.pickup?.handoverOtpCode && (
-                    <div className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-900">
-                      <KeyRound className="h-3.5 w-3.5" />
-                      Handover OTP: <span className="font-mono text-sm">{r.pickup.handoverOtpCode}</span>
-                      <span className="font-normal">({r.pickup.status})</span>
+                    <div className="mt-2 flex flex-wrap items-center gap-3">
+                      <div className="inline-flex items-center gap-1.5 rounded-lg bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-900">
+                        <KeyRound className="h-3.5 w-3.5" />
+                        Handover OTP: <span className="font-mono text-sm">{r.pickup.handoverOtpCode}</span>
+                        <span className="font-normal">({r.pickup.status})</span>
+                      </div>
+                      {r.pickup.status === "SCHEDULED" && (
+                        <QrBadge code={r.pickup.handoverOtpCode} />
+                      )}
                     </div>
+                  )}
+                  {r.rating && (
+                    <p className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-amber-700">
+                      <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500" />
+                      NGO Rating: {r.rating}/5 {r.feedback ? `— “${r.feedback}”` : ""}
+                    </p>
                   )}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
+                  {(r.status === "COMPLETED" || r.pickup?.status === "DELIVERED") && (
+                    <a
+                      href={`/api/certificate?requestId=${r.id}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100"
+                    >
+                      <Award className="h-3.5 w-3.5" />
+                      Certificate
+                    </a>
+                  )}
                   {r.recipient?.phone && (
                     <a
                       href={getWhatsAppUrl(
