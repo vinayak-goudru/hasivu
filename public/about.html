@@ -3,59 +3,255 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hasuvu — Food Waste Reduction & Food Donation Platform</title>
+  <title>Hasuvu — Share Food. Stop Hunger.</title>
+  <link rel="icon" href="/icon-192.png" type="image/png" />
   <style>
+    :root {
+      --bg: #f8faf9;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --emerald: #059669;
+      --teal: #0d9488;
+      --amber: #f59e0b;
+    }
+    html.dark {
+      --bg: #080d1a;
+      --surface: #111a2e;
+      --surface-soft: #17233b;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --border: #24324c;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; line-height: 1.6; }
-    .container { max-width: 960px; margin: 0 auto; padding: 24px 16px; }
-    header { background: #059669; color: #fff; padding: 36px 20px; border-radius: 16px; text-align: center; }
-    header h1 { font-size: 2rem; margin-bottom: 8px; }
-    header p { opacity: 0.92; max-width: 640px; margin: 0 auto; }
-    .badge { display: inline-block; background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; margin-bottom: 12px; }
-    .notice { background: #fffbeb; border: 1px solid #fde68a; color: #78350f; padding: 14px 18px; border-radius: 12px; margin: 20px 0; font-size: 14px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 24px 0; }
-    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 20px; }
-    .card h3 { font-size: 1.05rem; color: #065f46; margin-bottom: 8px; }
-    .card p { font-size: 14px; color: #475569; }
-    .cta { display: inline-block; margin-top: 18px; background: #fff; color: #065f46; font-weight: 700; padding: 10px 22px; border-radius: 10px; text-decoration: none; font-size: 14px; }
-    footer { text-align: center; font-size: 13px; color: #64748b; margin-top: 32px; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+    }
+    .topbar-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
+    .brand img { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; }
+    .brand-title { font-weight: 800; font-size: 16px; display: block; }
+    .brand-sub { font-size: 11px; color: var(--emerald); font-weight: 600; display: block; }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .btn-ghost {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: linear-gradient(90deg, var(--emerald), var(--teal));
+      color: #fff;
+      padding: 9px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-block;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+    }
+    .container { max-width: 1040px; margin: 0 auto; padding: 32px 16px 48px; }
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--emerald);
+      border-radius: 24px;
+      padding: 44px 28px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+    }
+    .pill {
+      display: inline-block;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+    .hero h1 { font-size: clamp(1.75rem, 4vw, 2.75rem); font-weight: 800; letter-spacing: -0.02em; }
+    .hero p { max-width: 650px; margin: 14px auto 24px; color: var(--muted); font-size: 16px; }
+    .notice {
+      max-width: 720px;
+      margin: 24px auto 0;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #78350f;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      text-align: left;
+    }
+    .section-title { text-align: center; font-size: 24px; font-weight: 800; margin: 42px 0 8px; }
+    .section-title span { border-bottom: 4px solid var(--amber); padding-bottom: 2px; }
+    .section-sub { text-align: center; color: var(--muted); font-size: 14px; max-width: 640px; margin: 0 auto 28px; }
+    .timeline { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .step-row { display: flex; gap: 16px; align-items: flex-start; }
+    .step-circle {
+      width: 58px;
+      height: 58px;
+      flex-shrink: 0;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--emerald), var(--teal));
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+    }
+    .step-card {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 20px;
+    }
+    .step-card h3 { font-size: 14px; font-weight: 800; color: var(--emerald); text-transform: uppercase; letter-spacing: 0.04em; }
+    .step-card p { font-size: 14px; color: var(--muted); margin-top: 4px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 24px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--emerald);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .card h3 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+    .card p { font-size: 13px; color: var(--muted); }
+    footer {
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 48px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <span class="badge">Static HTML Overview • English &amp; ಕನ್ನಡ</span>
-      <h1>Hasuvu — Safe Surplus Food Redistribution</h1>
-      <p>Connecting restaurants, hostels, events, and supermarkets with verified NGOs, shelters, and trained volunteers.</p>
-      <a class="cta" href="/">Open Live Web App →</a>
-    </header>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">
+        <img src="/logo.jpg" alt="Hasuvu Logo" />
+        <div>
+          <span class="brand-title">Hasuvu • ಹಸಿವು</span>
+          <span class="brand-sub">Safe Surplus Food Redistribution</span>
+        </div>
+      </a>
+      <div class="nav-actions">
+        <button class="btn-ghost" onclick="document.documentElement.classList.toggle('dark')">
+          Light / Dark
+        </button>
+        <a class="btn-primary" href="/">Open Live Platform →</a>
+      </div>
+    </div>
+  </header>
 
-    <div class="notice">
-      <strong>Food Safety Promise:</strong> Hasuvu coordinates donations; it does not certify unsafe food. Donors remain responsible for hygienic preparation, safe storage, accurate allergens, and collection deadlines until OTP handover.
+  <main class="container">
+    <section class="hero">
+      <span class="pill">Hasuvu • Share Food. Stop Hunger.</span>
+      <h1>Save Surplus Food. Nourish Verified Communities.</h1>
+      <p>
+        Connecting restaurants, hotels, hostels, and events with verified NGOs, shelters, and trained
+        volunteers — safely, transparently, and in real time.
+      </p>
+      <a class="btn-primary" href="/register">Get Started — Donate or Receive Food</a>
+      <div class="notice">
+        <strong>Core Principle:</strong> Hasuvu coordinates donations; it does not certify unsafe food.
+        Donors remain responsible for hygienic preparation, safe storage, accurate allergens, and
+        collection deadlines until OTP/QR handover.
+      </div>
+    </section>
+
+    <h2 class="section-title"><span>How</span> does it work?</h2>
+    <p class="section-sub">
+      A structured 4-step workflow from surplus kitchen to verified community table.
+    </p>
+
+    <div class="timeline">
+      <div class="step-row">
+        <div class="step-circle">Step 1</div>
+        <div class="step-card">
+          <h3>Registration</h3>
+          <p>Restaurants, hostels, NGOs, and volunteers register with role-based accounts. NGOs submit verification details for admin approval.</p>
+        </div>
+      </div>
+      <div class="step-row">
+        <div class="step-circle">Step 2</div>
+        <div class="step-card">
+          <h3>Reserve the Pickup Slot</h3>
+          <p>Donors publish surplus food with hygiene screening, allergens, and deadlines. Verified NGOs reserve needed portions on the map.</p>
+        </div>
+      </div>
+      <div class="step-row">
+        <div class="step-circle">Step 3</div>
+        <div class="step-card">
+          <h3>Pickup the Food (OTP &amp; QR)</h3>
+          <p>Exact address unlocks after acceptance. Volunteers verify collection on-site using the donor's 6-digit OTP or QR code.</p>
+        </div>
+      </div>
+      <div class="step-row">
+        <div class="step-circle">Step 4</div>
+        <div class="step-card">
+          <h3>Serve &amp; Measure Impact</h3>
+          <p>NGOs distribute meals, confirm delivery, rate the handover, and generate printable impact certificates.</p>
+        </div>
+      </div>
     </div>
 
+    <h2 class="section-title"><span>Four</span> Dedicated Portals</h2>
     <div class="grid">
       <div class="card">
-        <h3>1. Food Donor</h3>
-        <p>Log surplus portions, allergens, and storage condition, and complete the mandatory 4-point hygiene screening checklist.</p>
+        <h3>Food Donor</h3>
+        <p>Publish surplus listings, save recurring slots, accept NGO requests, and share handover OTP/QR codes.</p>
       </div>
       <div class="card">
-        <h3>2. Verified NGO / Recipient</h3>
-        <p>Discover nearby surplus food on OpenStreetMap, request needed portions, and unlock exact pickup addresses upon acceptance.</p>
+        <h3>Verified NGO / Recipient</h3>
+        <p>Filter nearby food on OpenStreetMap with live GPS, request partial portions, rate pickups, and print certificates.</p>
       </div>
       <div class="card">
-        <h3>3. Volunteer / Driver</h3>
-        <p>Claim scheduled pickups, navigate to the donor, verify collection using a 6-digit OTP, and confirm safe delivery.</p>
+        <h3>Volunteer / Driver</h3>
+        <p>Claim open pickups, coordinate via WhatsApp &amp; map navigation, verify OTP, and mark deliveries complete.</p>
       </div>
       <div class="card">
-        <h3>4. Platform Admin</h3>
-        <p>Verify NGO documents, resolve safety reports, manage account status, review audit logs, and export CSV/HTML impact reports.</p>
+        <h3>Platform Admin</h3>
+        <p>Verify NGOs, monitor live listings, resolve safety reports, inspect audit logs, and export CSV/HTML reports.</p>
       </div>
     </div>
 
     <footer>
-      Hasuvu Pilot Blueprint v1.0 • Built with Next.js, Prisma, Tailwind CSS &amp; OpenStreetMap
+      Hasuvu (ಹಸಿವು) • Built with Next.js, Firebase Auth &amp; Firestore, Tailwind CSS &amp; OpenStreetMap
     </footer>
-  </div>
+  </main>
 </body>
 </html>
