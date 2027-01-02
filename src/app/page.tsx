@@ -4,8 +4,10 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
+  Award,
   Building2,
   CheckCircle2,
+  ChevronDown,
   ClipboardCheck,
   Clock,
   KeyRound,
@@ -42,18 +44,47 @@ const HOW_IT_WORKS_STEPS = [
   {
     step: "Step 3",
     title: "PICKUP THE FOOD",
-    desc: "After donor acceptance, the exact pickup address unlocks. A volunteer or NGO representative collects the food on-site using a 6-digit handover OTP.",
+    desc: "After donor acceptance, the exact pickup address unlocks. A volunteer or NGO representative collects the food on-site using a 6-digit handover OTP or QR code.",
   },
   {
     step: "Step 4",
     title: "SERVE THE FOOD",
-    desc: "The NGO distributes the safe, freshly packed meals to people in need, confirms delivery, and updates live community impact metrics.",
+    desc: "The NGO distributes the safe, freshly packed meals to people in need, confirms delivery, rates the handover, and updates live community impact metrics.",
   },
+];
+
+const FAQS = [
+  {
+    q: "How does Hasuvu ensure surplus food is safe to eat?",
+    a: "Every donor must complete a mandatory 4-point hygiene, storage-temperature, packaging, and collection-window checklist before publishing. Listings automatically expire after their collection deadline.",
+  },
+  {
+    q: "Who can request and receive food on Hasuvu?",
+    a: "Only NGOs, shelters, and community kitchens whose registration documents have been verified and approved by a Hasuvu administrator can request surplus food.",
+  },
+  {
+    q: "How is pickup handover verified and tracked?",
+    a: "Once a donor accepts a request, a unique 6-digit OTP and scannable QR code are generated. The volunteer or NGO must verify that OTP on-site at collection before marking the meal delivered.",
+  },
+  {
+    q: "Do donors receive an impact record or certificate?",
+    a: "Yes. After every verified delivery, both the donor and NGO can open and print a Certificate of Surplus Food Impact with verified portions and kilograms saved.",
+  },
+];
+
+const PORTION_PRESETS = [
+  { portions: "25", label: "Small Batch", impact: "Feeds ~25 people at a local shelter" },
+  { portions: "50", label: "Medium Batch", impact: "Feeds ~50 residents or students" },
+  { portions: "100", label: "Large Event", impact: "Supports a full community kitchen meal" },
+  { portions: "200+", label: "Hostel / Banquet", impact: "Supports multiple verified shelters" },
 ];
 
 export default function HomePage() {
   const { t, user } = useApp();
   const [impact, setImpact] = useState<ImpactData | null>(null);
+  const [actionMode, setActionMode] = useState<"DONATE" | "RECEIVE">("DONATE");
+  const [selectedPreset, setSelectedPreset] = useState(PORTION_PRESETS[1]);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   useEffect(() => {
     fetch("/api/impact")
@@ -62,77 +93,156 @@ export default function HomePage() {
       .catch(() => {});
   }, []);
 
-  const dashboardHref =
-    user?.role === "DONOR"
+  const primaryHref = user
+    ? user.role === "DONOR"
       ? "/donor"
-      : user?.role === "RECIPIENT"
+      : user.role === "RECIPIENT"
         ? "/recipient"
-        : user?.role === "VOLUNTEER"
+        : user.role === "VOLUNTEER"
           ? "/volunteer"
-          : user?.role === "ADMIN"
-            ? "/admin"
-            : "/register";
+          : "/admin"
+    : "/register";
 
   return (
     <div className="pb-16">
-      {/* Image Banner Slider */}
+      {/* Banner Carousel */}
       <HeroSlider />
 
-      {/* Editorial Hero */}
-      <section className="border-b border-slate-200 bg-gradient-to-b from-emerald-50/80 via-white to-white px-4 py-14 sm:px-6 lg:py-20">
-        <div className="mx-auto max-w-4xl text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-amber-300/80 bg-amber-50 px-4 py-1.5 text-xs font-bold text-amber-900 shadow-2xs">
-            <ShieldCheck className="h-3.5 w-3.5 text-emerald-700" />
-            <span>Hasuvu • Share Food. Stop Hunger.</span>
+      {/* Feeding-India-Inspired Split Hero & Action Card */}
+      <section className="border-b border-slate-200 bg-gradient-to-b from-emerald-50/70 via-white to-white px-4 py-12 sm:px-6 lg:py-16">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-12">
+          {/* Left Column: Mission & Trust */}
+          <div className="lg:col-span-7">
+            <div className="inline-flex items-center gap-2 rounded-full border border-amber-300/80 bg-amber-50 px-3.5 py-1 text-xs font-bold text-amber-900">
+              <ShieldCheck className="h-3.5 w-3.5 text-emerald-700" />
+              <span>Hasuvu • Share Food. Stop Hunger.</span>
+            </div>
+
+            <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
+              {t.heroTitle}
+            </h1>
+
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
+              {t.heroSubtitle}
+            </p>
+
+            <div className="mt-6 flex flex-wrap gap-2.5 text-xs font-semibold text-slate-700">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 shadow-2xs">
+                <ClipboardCheck className="h-3.5 w-3.5 text-emerald-600" />
+                Mandatory Hygiene Checklist
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 shadow-2xs">
+                <Lock className="h-3.5 w-3.5 text-emerald-600" />
+                Address Privacy Protected
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 shadow-2xs">
+                <Award className="h-3.5 w-3.5 text-amber-600" />
+                Printable Impact Certificates
+              </span>
+            </div>
+
+            <div className="mt-7 rounded-2xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-xs text-amber-900">
+              <strong className="font-bold">Core Principle:</strong> {t.safetyNotice}
+            </div>
           </div>
 
-          <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
-            {t.heroTitle}
-          </h1>
+          {/* Right Column: Interactive Conversion Card */}
+          <div className="lg:col-span-5">
+            <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl">
+              <div className="h-1.5 w-full bg-gradient-to-r from-emerald-600 via-teal-500 to-amber-500" />
+              <div className="p-6 sm:p-7">
+                <div className="grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1">
+                  <button
+                    type="button"
+                    onClick={() => setActionMode("DONATE")}
+                    className={`rounded-lg py-2 text-xs font-bold transition ${
+                      actionMode === "DONATE"
+                        ? "bg-white text-emerald-800 shadow-xs"
+                        : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  >
+                    Donate Surplus Food
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActionMode("RECEIVE")}
+                    className={`rounded-lg py-2 text-xs font-bold transition ${
+                      actionMode === "RECEIVE"
+                        ? "bg-white text-emerald-800 shadow-xs"
+                        : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  >
+                    NGO / Volunteer
+                  </button>
+                </div>
 
-          <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
-            {t.heroSubtitle}
-          </p>
+                {actionMode === "DONATE" ? (
+                  <div className="mt-5">
+                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                      Estimated Surplus Portions
+                    </p>
+                    <div className="mt-2.5 grid grid-cols-2 gap-2.5">
+                      {PORTION_PRESETS.map((p) => (
+                        <button
+                          key={p.portions}
+                          type="button"
+                          onClick={() => setSelectedPreset(p)}
+                          className={`rounded-xl border px-3 py-2.5 text-left transition ${
+                            selectedPreset.portions === p.portions
+                              ? "border-emerald-600 bg-emerald-50 text-emerald-900"
+                              : "border-slate-200 hover:bg-slate-50"
+                          }`}
+                        >
+                          <span className="block text-sm font-extrabold">{p.portions} Meals</span>
+                          <span className="block text-[11px] text-slate-500">{p.label}</span>
+                        </button>
+                      ))}
+                    </div>
 
-          {/* Trust Pills */}
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5 text-xs font-semibold text-slate-700">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 shadow-2xs">
-              <ClipboardCheck className="h-3.5 w-3.5 text-emerald-600" />
-              Mandatory Hygiene Checklist
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 shadow-2xs">
-              <Lock className="h-3.5 w-3.5 text-emerald-600" />
-              Address Masked Until Accepted
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 shadow-2xs">
-              <KeyRound className="h-3.5 w-3.5 text-amber-600" />
-              6-Digit OTP Handover
-            </span>
+                    <div className="mt-4 rounded-xl bg-emerald-50/80 px-3.5 py-2.5 text-xs font-medium text-emerald-900">
+                      <strong>Impact:</strong> {selectedPreset.impact}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="mt-5 space-y-2.5 text-xs text-slate-600">
+                    <p className="font-semibold text-slate-800">
+                      Verified NGOs, Shelters &amp; Volunteers
+                    </p>
+                    <p>
+                      Discover nearby surplus food on OpenStreetMap using live GPS, reserve portions
+                      in seconds, and complete safe OTP/QR handovers.
+                    </p>
+                  </div>
+                )}
+
+                <div className="mt-6 space-y-2.5">
+                  <Link
+                    href={primaryHref}
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-5 py-3 text-sm font-bold text-white shadow-md transition hover:from-emerald-700 hover:to-teal-700"
+                  >
+                    {user
+                      ? `Open ${t.dashboard}`
+                      : actionMode === "DONATE"
+                        ? "List Surplus Food Now"
+                        : "Join as NGO or Volunteer"}
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                  {!user && (
+                    <Link
+                      href="/login"
+                      className="inline-flex w-full items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                    >
+                      Already registered? {t.login}
+                    </Link>
+                  )}
+                </div>
+              </div>
+            </div>
           </div>
-
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
-            <Link
-              href={dashboardHref}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-7 py-3.5 text-sm font-bold text-white shadow-md transition hover:-translate-y-0.5 hover:from-emerald-700 hover:to-teal-700"
-            >
-              {user ? t.dashboard : t.getStarted}
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link
-              href="/login"
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3.5 text-sm font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50"
-            >
-              {t.login}
-            </Link>
-          </div>
-
-          <p className="mx-auto mt-8 max-w-2xl rounded-2xl border border-amber-200 bg-amber-50/80 px-5 py-3 text-xs text-amber-900 shadow-2xs">
-            <strong className="font-bold">Core Principle:</strong> {t.safetyNotice}
-          </p>
         </div>
       </section>
 
-      {/* Live Impact Metrics */}
+      {/* Bold Impact Milestone Strip */}
       <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
           <div className="rounded-2xl border border-slate-200 border-t-4 border-t-emerald-600 bg-white p-6 shadow-xs transition hover:-translate-y-0.5 hover:shadow-md">
@@ -180,7 +290,7 @@ export default function HomePage() {
       </section>
 
       {/* How Does It Work — Vertical Timeline */}
-      <section className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
+      <section className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
         <div className="text-center">
           <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
             <span className="border-b-4 border-amber-500 pb-1">How</span> does it work?
@@ -198,7 +308,6 @@ export default function HomePage() {
             const isLast = idx === HOW_IT_WORKS_STEPS.length - 1;
             return (
               <div key={item.step} className="flex gap-5 sm:gap-7">
-                {/* Circle & Connector Line */}
                 <div className="flex flex-col items-center">
                   <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-600 to-teal-700 text-xs font-extrabold text-white shadow-md ring-4 ring-emerald-50">
                     {item.step}
@@ -206,7 +315,6 @@ export default function HomePage() {
                   {!isLast && <div className="h-14 w-0.5 bg-emerald-600/40 sm:h-12" />}
                 </div>
 
-                {/* Step Content Card */}
                 <div className="mb-5 flex-1 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs transition hover:shadow-sm">
                   <h3 className="text-sm font-extrabold uppercase tracking-wide text-emerald-800">
                     {item.title}
@@ -219,13 +327,13 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Food Safety, Privacy & Categories */}
-      <section className="mx-auto mt-8 max-w-6xl px-4 py-6 sm:px-6">
+      {/* Food Safety, Transparency & Categories */}
+      <section className="mx-auto mt-6 max-w-6xl px-4 py-6 sm:px-6">
         <div className="grid gap-6 lg:grid-cols-2">
           <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
             <div className="flex items-center gap-2 text-base font-bold text-slate-900">
               <ShieldAlert className="h-5 w-5 text-amber-600" />
-              Food Safety &amp; Compliance Controls
+              Food Safety &amp; Transparency Controls
             </div>
             <ul className="mt-4 space-y-3 text-sm text-slate-600">
               <li className="flex items-start gap-2.5">
@@ -244,10 +352,10 @@ export default function HomePage() {
                 </span>
               </li>
               <li className="flex items-start gap-2.5">
-                <Lock className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                <KeyRound className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
                 <span>
-                  <strong>Address Privacy:</strong> Only approximate area and distance appear
-                  publicly; exact pickup addresses unlock only after donor acceptance.
+                  <strong>OTP &amp; QR Handover:</strong> Every pickup is verified on-site with a
+                  6-digit OTP and scannable QR code before delivery confirmation.
                 </span>
               </li>
             </ul>
@@ -280,17 +388,12 @@ export default function HomePage() {
                 <p className="mt-0.5 text-slate-600">Unopened within use-by date</p>
               </div>
             </div>
-            <div className="mt-4 flex flex-wrap gap-2 text-[11px] font-semibold text-slate-700">
-              <span className="rounded-full bg-emerald-50 px-3 py-1 text-emerald-800">Veg / Vegan / Non-Veg</span>
-              <span className="rounded-full bg-amber-50 px-3 py-1 text-amber-900">Hot / Chilled / Ambient</span>
-              <span className="rounded-full bg-slate-100 px-3 py-1">Allergen Declarations</span>
-            </div>
           </div>
         </div>
       </section>
 
       {/* Stakeholder Roles */}
-      <section className="mx-auto mt-4 max-w-6xl px-4 py-6 sm:px-6">
+      <section className="mx-auto mt-2 max-w-6xl px-4 py-6 sm:px-6">
         <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
           <h2 className="text-lg font-bold text-slate-900">Four Dedicated Role Portals</h2>
           <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -300,8 +403,8 @@ export default function HomePage() {
                 Food Donors
               </div>
               <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-                Create listings, review incoming NGO requests, approve partial claims, and share
-                the 6-digit handover OTP.
+                Create listings, save recurring slots, approve partial claims, and share handover
+                OTP/QR codes.
               </p>
             </div>
             <div>
@@ -310,8 +413,8 @@ export default function HomePage() {
                 Verified NGOs
               </div>
               <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-                Filter nearby donations on OpenStreetMap, request portions matching shelter
-                capacity, and confirm receipt.
+                Filter nearby donations on OpenStreetMap with live GPS, request portions, and rate
+                deliveries.
               </p>
             </div>
             <div>
@@ -320,8 +423,8 @@ export default function HomePage() {
                 Volunteers
               </div>
               <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-                Claim open pickups, open map navigation, verify OTP at donor pickup, and mark
-                deliveries complete.
+                Claim open pickups, coordinate via WhatsApp &amp; map navigation, verify OTP, and
+                confirm delivery.
               </p>
             </div>
             <div>
@@ -330,19 +433,58 @@ export default function HomePage() {
                 Platform Admin
               </div>
               <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-                Verify NGO registrations, resolve safety reports, manage accounts, inspect audit
-                logs, and export CSV/HTML reports.
+                Verify NGO registrations, resolve safety reports, inspect audit logs, and export
+                CSV/HTML reports.
               </p>
             </div>
           </div>
         </div>
       </section>
 
+      {/* FAQs Accordion (Feeding India Style) */}
+      <section className="mx-auto mt-4 max-w-4xl px-4 py-6 sm:px-6">
+        <h2 className="text-center text-2xl font-extrabold tracking-tight text-slate-900">
+          Frequently Asked Questions
+        </h2>
+        <div className="mt-6 space-y-3">
+          {FAQS.map((item, i) => {
+            const isOpen = openFaq === i;
+            return (
+              <div
+                key={item.q}
+                className="overflow-hidden rounded-2xl border border-slate-200 bg-white"
+              >
+                <button
+                  type="button"
+                  onClick={() => setOpenFaq(isOpen ? null : i)}
+                  className="flex w-full items-center justify-between px-5 py-4 text-left text-sm font-bold text-slate-900 hover:bg-slate-50"
+                >
+                  <span>{item.q}</span>
+                  <ChevronDown
+                    className={`h-4 w-4 shrink-0 text-slate-500 transition-transform ${
+                      isOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+                {isOpen && (
+                  <div className="border-t border-slate-100 px-5 py-3.5 text-sm leading-relaxed text-slate-600">
+                    {item.a}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
       {/* Footer */}
-      <section className="mx-auto mt-4 max-w-6xl px-4 sm:px-6">
-        <footer className="mt-4 flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 pt-6 text-xs text-slate-500">
+      <section className="mx-auto mt-6 max-w-6xl px-4 sm:px-6">
+        <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 pt-6 text-xs text-slate-500">
           <span>Hasuvu (ಹಸಿವು) • Surplus Food Redistribution Platform</span>
-          <div className="flex gap-4">
+          <div className="flex flex-wrap gap-4">
+            <Link href="/impact" className="hover:text-slate-800">
+              Impact Analytics
+            </Link>
             <Link href="/login" className="hover:text-slate-800">
               Sign In
             </Link>
