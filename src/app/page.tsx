@@ -141,10 +141,7 @@ export default function HomePage() {
 
   return (
     <div className="bg-white text-[#1C1C1C]">
-      {/* 1. Floating Arc Photo Carousel + Hasuvu Wordmark */}
-      <HeroArcShowcase />
-
-      {/* 2. Full-Width Impact Photo Banner */}
+      {/* 1. Full-Width Impact Photo Banner */}
       <section className="relative h-[420px] w-full overflow-hidden sm:h-[520px]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -185,10 +182,13 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 4. Interactive Regional India Map */}
+      {/* 4. Interactive Karnataka Regional Map */}
       <IndiaImpactMap />
 
-      {/* 5. Interactive Day-of-Week Meal & Nutrition Carousel */}
+      {/* 5. Floating Arc Photo Carousel + Hasivu Wordmark */}
+      <HeroArcShowcase />
+
+      {/* 6. Interactive Day-of-Week Meal & Nutrition Carousel */}
       <MealNutritionCarousel />
 
       {/* 6. Blush-Tinted Program Cards */}
