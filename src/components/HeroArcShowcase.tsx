@@ -25,8 +25,8 @@ export function HeroArcShowcase() {
     const tick = (now: number) => {
       const dt = (now - lastTime) / 1000;
       lastTime = now;
-      // Smooth continuous glide along the arc (~0.24 cards/sec)
-      setPhase((prev) => (prev + dt * 0.24) % ARC_PHOTOS.length);
+      // Clockwise glide along the arc: left -> top center -> right
+      setPhase((prev) => (prev - dt * 0.24 + ARC_PHOTOS.length) % ARC_PHOTOS.length);
       frameId = requestAnimationFrame(tick);
     };
 

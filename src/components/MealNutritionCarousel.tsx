@@ -358,13 +358,6 @@ export function MealNutritionCarousel() {
   const [mealIdx, setMealIdx] = useState(0);
 
   const dayMeals = MEALS_BY_DAY[selectedDay];
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setMealIdx((prev) => (prev + 1) % dayMeals.length);
-    }, 3500);
-    return () => clearInterval(timer);
-  }, [dayMeals.length, selectedDay]);
   const activeMeal = dayMeals[mealIdx] ?? dayMeals[0];
   const prevMeal = dayMeals[(mealIdx - 1 + dayMeals.length) % dayMeals.length];
   const nextMeal = dayMeals[(mealIdx + 1) % dayMeals.length];
@@ -375,12 +368,41 @@ export function MealNutritionCarousel() {
   };
 
   const handlePrev = () => {
-    setMealIdx((prev) => (prev - 1 + dayMeals.length) % dayMeals.length);
+    if (mealIdx > 0) {
+      setMealIdx(mealIdx - 1);
+    } else {
+      const currentDayIdx = DAYS.indexOf(selectedDay);
+      const prevDay = DAYS[(currentDayIdx - 1 + DAYS.length) % DAYS.length];
+      setSelectedDay(prevDay);
+      setMealIdx(MEALS_BY_DAY[prevDay].length - 1);
+    }
   };
 
   const handleNext = () => {
-    setMealIdx((prev) => (prev + 1) % dayMeals.length);
+    if (mealIdx + 1 < dayMeals.length) {
+      setMealIdx(mealIdx + 1);
+    } else {
+      const currentDayIdx = DAYS.indexOf(selectedDay);
+      const nextDay = DAYS[(currentDayIdx + 1) % DAYS.length];
+      setSelectedDay(nextDay);
+      setMealIdx(0);
+    }
   };
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setMealIdx((prev) => {
+        if (prev + 1 < dayMeals.length) {
+          return prev + 1;
+        }
+        const currentDayIdx = DAYS.indexOf(selectedDay);
+        const nextDay = DAYS[(currentDayIdx + 1) % DAYS.length];
+        setSelectedDay(nextDay);
+        return 0;
+      });
+    }, 3200);
+    return () => clearInterval(timer);
+  }, [dayMeals.length, selectedDay]);
 
   return (
     <section id="meals" className="bg-white py-16 sm:py-24">
