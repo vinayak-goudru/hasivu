@@ -77,12 +77,14 @@ export default function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-xl px-4 py-10">
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-        <div className="flex items-center gap-2">
-          <UserCheck className="h-6 w-6 text-emerald-600" />
-          <h1 className="text-xl font-bold text-slate-900">{t.profileTitle}</h1>
-        </div>
-        <p className="mt-1 text-sm text-slate-600">{t.profileSubtitle}</p>
+      <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-lg">
+        <div className="h-1.5 w-full bg-gradient-to-r from-emerald-600 via-teal-500 to-amber-500" />
+        <div className="p-6 sm:p-8">
+          <div className="flex items-center gap-2">
+            <UserCheck className="h-6 w-6 text-emerald-600" />
+            <h1 className="text-xl font-extrabold tracking-tight text-slate-900">{t.profileTitle}</h1>
+          </div>
+          <p className="mt-1 text-sm text-slate-600">{t.profileSubtitle}</p>
 
         {msg && (
           <div className="mt-4 rounded-xl bg-emerald-50 px-3 py-2.5 text-xs font-medium text-emerald-800">
@@ -164,12 +166,13 @@ export default function ProfilePage() {
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 py-2.5 text-sm font-bold text-white shadow-sm hover:from-emerald-700 hover:to-teal-700 disabled:opacity-50"
           >
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
             {saving ? "Saving..." : t.saveProfile}
           </button>
         </form>
+        </div>
       </div>
     </div>
   );
