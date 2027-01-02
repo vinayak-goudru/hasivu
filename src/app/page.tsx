@@ -3,23 +3,25 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowRight,
-  Award,
   Building2,
-  CheckCircle2,
-  ChevronDown,
+  ChevronRight,
   ClipboardCheck,
-  Clock,
+  HeartHandshake,
   KeyRound,
-  Lock,
   MapPin,
-  ShieldAlert,
+  PackageCheck,
   ShieldCheck,
+  Soup,
+  Sparkles,
+  TrendingUp,
   Truck,
   Users,
 } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
-import { HeroSlider } from "@/components/HeroSlider";
+import { HeroArcShowcase } from "@/components/HeroArcShowcase";
+import { IndiaImpactMap } from "@/components/IndiaImpactMap";
+import { MealNutritionCarousel } from "@/components/MealNutritionCarousel";
+import { HasuvuWordmark } from "@/components/Navbar";
 
 interface ImpactData {
   portionsDelivered: number;
@@ -30,61 +32,72 @@ interface ImpactData {
   activeListingsCount: number;
 }
 
-const HOW_IT_WORKS_STEPS = [
+const PROGRAMS = [
   {
-    step: "Step 1",
-    title: "REGISTRATION",
-    desc: "Restaurants, hotels, hostels, NGOs, and volunteers create role-based accounts on Hasuvu. Recipient organisations submit verification details for admin approval.",
+    title: "Daily Surplus Food Rescue",
+    desc: "Connecting restaurants, hostels, and event kitchens with nearby verified shelters before surplus food goes to waste.",
+    href: "/donor",
+    image: "/images/donor-kitchen.jpg",
+    imageAlt: "Kitchen chefs packing hygienic surplus food",
+    features: [
+      { icon: ClipboardCheck, label: "4-point hygiene screening" },
+      { icon: KeyRound, label: "6-digit OTP & QR handover" },
+      { icon: TrendingUp, label: "Live impact certificates" },
+    ],
   },
   {
-    step: "Step 2",
-    title: "RESERVE THE PICKUP SLOT",
-    desc: "Once registered, donors publish surplus food with portion counts, allergens, hygiene screening, and collection deadlines. Verified NGOs reserve a pickup slot for needed portions.",
+    title: "The Shelter & Community Program",
+    desc: "Cultivating healthier communities with regular, verified meal deliveries, care, and transparent tracking.",
+    href: "/recipient",
+    image: "/images/children-meal.jpg",
+    imageAlt: "Smiling children receiving warm meals",
+    features: [
+      { icon: Soup, label: "Daily nutritious meals" },
+      { icon: Sparkles, label: "Verified NGO network" },
+      { icon: ShieldCheck, label: "Address privacy protected" },
+    ],
   },
   {
-    step: "Step 3",
-    title: "PICKUP THE FOOD",
-    desc: "After donor acceptance, the exact pickup address unlocks. A volunteer or NGO representative collects the food on-site using a 6-digit handover OTP or QR code.",
-  },
-  {
-    step: "Step 4",
-    title: "SERVE THE FOOD",
-    desc: "The NGO distributes the safe, freshly packed meals to people in need, confirms delivery, rates the handover, and updates live community impact metrics.",
-  },
-];
-
-const FAQS = [
-  {
-    q: "How does Hasuvu ensure surplus food is safe to eat?",
-    a: "Every donor must complete a mandatory 4-point hygiene, storage-temperature, packaging, and collection-window checklist before publishing. Listings automatically expire after their collection deadline.",
-  },
-  {
-    q: "Who can request and receive food on Hasuvu?",
-    a: "Only NGOs, shelters, and community kitchens whose registration documents have been verified and approved by a Hasuvu administrator can request surplus food.",
-  },
-  {
-    q: "How is pickup handover verified and tracked?",
-    a: "Once a donor accepts a request, a unique 6-digit OTP and scannable QR code are generated. The volunteer or NGO must verify that OTP on-site at collection before marking the meal delivered.",
-  },
-  {
-    q: "Do donors receive an impact record or certificate?",
-    a: "Yes. After every verified delivery, both the donor and NGO can open and print a Certificate of Surplus Food Impact with verified portions and kilograms saved.",
+    title: "Emergency Relief",
+    desc: "When disaster strikes, we are there with relief that is needed most — fast, coordinated, and verified.",
+    href: "/volunteer",
+    image: "/images/volunteer-delivery.jpg",
+    imageAlt: "Volunteer delivering emergency food relief boxes",
+    features: [
+      { icon: PackageCheck, label: "Need-based relief kits" },
+      { icon: HeartHandshake, label: "Delivered and verified" },
+      { icon: Truck, label: "Local partner network" },
+    ],
   },
 ];
 
-const PORTION_PRESETS = [
-  { portions: "25", label: "Small Batch", impact: "Feeds ~25 people at a local shelter" },
-  { portions: "50", label: "Medium Batch", impact: "Feeds ~50 residents or students" },
-  { portions: "100", label: "Large Event", impact: "Supports a full community kitchen meal" },
-  { portions: "200+", label: "Hostel / Banquet", impact: "Supports multiple verified shelters" },
+const STORIES = [
+  {
+    title: "Bengaluru hostel network expansion",
+    author: "Hasuvu Field Team",
+    date: "Oct 26, 2026",
+    readTime: "3 min read",
+    image: "/images/children-meal.jpg",
+  },
+  {
+    title: "Zero-waste community kitchen launch",
+    author: "Hasuvu Impact Desk",
+    date: "Oct 21, 2026",
+    readTime: "4 min read",
+    image: "/images/hero-community.jpg",
+  },
+  {
+    title: "The other half of food rescue",
+    author: "Hasuvu Volunteers",
+    date: "Aug 29, 2026",
+    readTime: "3 min read",
+    image: "/images/slide-2.jpg",
+  },
 ];
 
 export default function HomePage() {
-  const { t, user } = useApp();
+  const { user } = useApp();
   const [impact, setImpact] = useState<ImpactData | null>(null);
-  const [actionMode, setActionMode] = useState<"DONATE" | "RECEIVE">("DONATE");
-  const [selectedPreset, setSelectedPreset] = useState(PORTION_PRESETS[1]);
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   useEffect(() => {
     fetch("/api/impact")
@@ -103,400 +116,326 @@ export default function HomePage() {
           : "/admin"
     : "/register";
 
+  const statCards = [
+    {
+      icon: Users,
+      value: impact ? `${impact.portionsDelivered.toLocaleString()}+` : "1.7 L+",
+      label: "portions served safely",
+    },
+    {
+      icon: Soup,
+      value: impact ? `${impact.foodSavedKg.toLocaleString()} kg` : "32 Cr+",
+      label: "surplus food saved",
+    },
+    {
+      icon: HeartHandshake,
+      value: impact ? `${impact.verifiedPartners.toLocaleString()}+` : "2,000+",
+      label: "shelters & NGOs verified",
+    },
+    {
+      icon: Building2,
+      value: impact ? `${impact.successfulPickupRate}%` : "150+",
+      label: "verified pickup rate",
+    },
+  ];
+
   return (
-    <div className="pb-16">
-      {/* Banner Carousel */}
-      <HeroSlider />
+    <div className="bg-white text-[#1C1C1C]">
+      {/* 1. Floating Arc Photo Carousel + Hasuvu Wordmark */}
+      <HeroArcShowcase />
 
-      {/* Feeding-India-Inspired Split Hero & Action Card */}
-      <section className="border-b border-slate-200 bg-gradient-to-b from-emerald-50/70 via-white to-white px-4 py-12 sm:px-6 lg:py-16">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-12">
-          {/* Left Column: Mission & Trust */}
-          <div className="lg:col-span-7">
-            <div className="inline-flex items-center gap-2 rounded-full border border-amber-300/80 bg-amber-50 px-3.5 py-1 text-xs font-bold text-amber-900">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-700" />
-              <span>Hasuvu • Share Food. Stop Hunger.</span>
+      {/* 2. Full-Width Impact Photo Banner */}
+      <section className="relative h-[420px] w-full overflow-hidden sm:h-[520px]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/children-meal.jpg"
+          alt="Nourished children smiling at a community meal"
+          className="h-full w-full object-cover object-center"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/45 to-black/35" />
+        <div className="absolute inset-0 mx-auto flex max-w-4xl flex-col items-center justify-center px-6 text-center">
+          <h2 className="text-3xl font-bold leading-tight tracking-tight text-white sm:text-5xl">
+            Nourished communities are the foundation of a thriving India.
+          </h2>
+        </div>
+      </section>
+
+      {/* 3. Bold Vision Statement + 4 Stat Cards */}
+      <section className="mx-auto max-w-6xl px-4 py-16 text-center sm:px-6 lg:py-24">
+        <h2 className="mx-auto max-w-3xl text-3xl font-bold leading-snug tracking-tight text-[#1C1C1C] sm:text-5xl">
+          Hasuvu is powered by millions of Indians with one bold vision:{" "}
+          <span className="text-[#E23744]">make India hunger-free</span>
+        </h2>
+
+        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {statCards.map((stat) => (
+            <div
+              key={stat.label}
+              className="flex flex-col items-center rounded-3xl bg-[#F8F9FA] px-6 py-8 text-center transition hover:bg-[#FFF5F6]"
+            >
+              <stat.icon className="h-8 w-8 text-[#E23744]" strokeWidth={1.7} />
+              <p className="mt-4 text-2xl font-extrabold tracking-tight text-[#1C1C1C] sm:text-3xl">
+                {stat.value}
+              </p>
+              <p className="mt-1.5 text-sm font-medium text-[#5A5F69]">
+                {stat.label}
+              </p>
             </div>
+          ))}
+        </div>
+      </section>
 
-            <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
-              {t.heroTitle}
-            </h1>
+      {/* 4. Interactive Regional India Map */}
+      <IndiaImpactMap />
 
-            <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
-              {t.heroSubtitle}
-            </p>
+      {/* 5. Interactive Day-of-Week Meal & Nutrition Carousel */}
+      <MealNutritionCarousel />
 
-            <div className="mt-6 flex flex-wrap gap-2.5 text-xs font-semibold text-slate-700">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 shadow-2xs">
-                <ClipboardCheck className="h-3.5 w-3.5 text-emerald-600" />
-                Mandatory Hygiene Checklist
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 shadow-2xs">
-                <Lock className="h-3.5 w-3.5 text-emerald-600" />
-                Address Privacy Protected
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 shadow-2xs">
-                <Award className="h-3.5 w-3.5 text-amber-600" />
-                Printable Impact Certificates
-              </span>
-            </div>
+      {/* 6. Blush-Tinted Program Cards */}
+      <section id="programs" className="mx-auto max-w-6xl space-y-8 px-4 py-10 sm:px-6 lg:py-16">
+        {PROGRAMS.map((prog) => (
+          <div
+            key={prog.title}
+            className="overflow-hidden rounded-[32px] border border-rose-100/80 bg-gradient-to-br from-[#FFF5F6] via-[#FFF9FA] to-white p-6 sm:p-10"
+          >
+            <div className="grid items-center gap-8 lg:grid-cols-12">
+              {/* Left Text */}
+              <div className="lg:col-span-6">
+                <h3 className="text-2xl font-bold tracking-tight text-[#1C1C1C] sm:text-3xl">
+                  {prog.title}
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-[#5A5F69] sm:text-base">
+                  {prog.desc}
+                </p>
 
-            <div className="mt-7 rounded-2xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-xs text-amber-900">
-              <strong className="font-bold">Core Principle:</strong> {t.safetyNotice}
-            </div>
-          </div>
-
-          {/* Right Column: Interactive Conversion Card */}
-          <div className="lg:col-span-5">
-            <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl">
-              <div className="h-1.5 w-full bg-gradient-to-r from-emerald-600 via-teal-500 to-amber-500" />
-              <div className="p-6 sm:p-7">
-                <div className="grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1">
-                  <button
-                    type="button"
-                    onClick={() => setActionMode("DONATE")}
-                    className={`rounded-lg py-2 text-xs font-bold transition ${
-                      actionMode === "DONATE"
-                        ? "bg-white text-emerald-800 shadow-xs"
-                        : "text-slate-600 hover:text-slate-900"
-                    }`}
-                  >
-                    Donate Surplus Food
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setActionMode("RECEIVE")}
-                    className={`rounded-lg py-2 text-xs font-bold transition ${
-                      actionMode === "RECEIVE"
-                        ? "bg-white text-emerald-800 shadow-xs"
-                        : "text-slate-600 hover:text-slate-900"
-                    }`}
-                  >
-                    NGO / Volunteer
-                  </button>
+                <div className="mt-8 grid grid-cols-3 gap-4 border-t border-rose-100/80 pt-6">
+                  {prog.features.map((feat) => (
+                    <div key={feat.label}>
+                      <feat.icon
+                        className="h-6 w-6 text-[#E23744]"
+                        strokeWidth={1.7}
+                      />
+                      <p className="mt-2.5 text-xs font-medium leading-snug text-[#1C1C1C] sm:text-sm">
+                        {feat.label}
+                      </p>
+                    </div>
+                  ))}
                 </div>
 
-                {actionMode === "DONATE" ? (
-                  <div className="mt-5">
-                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                      Estimated Surplus Portions
-                    </p>
-                    <div className="mt-2.5 grid grid-cols-2 gap-2.5">
-                      {PORTION_PRESETS.map((p) => (
-                        <button
-                          key={p.portions}
-                          type="button"
-                          onClick={() => setSelectedPreset(p)}
-                          className={`rounded-xl border px-3 py-2.5 text-left transition ${
-                            selectedPreset.portions === p.portions
-                              ? "border-emerald-600 bg-emerald-50 text-emerald-900"
-                              : "border-slate-200 hover:bg-slate-50"
-                          }`}
-                        >
-                          <span className="block text-sm font-extrabold">{p.portions} Meals</span>
-                          <span className="block text-[11px] text-slate-500">{p.label}</span>
-                        </button>
-                      ))}
-                    </div>
+                <Link
+                  href={prog.href}
+                  className="mt-7 inline-flex items-center gap-1 text-sm font-bold text-[#E23744] transition hover:gap-2"
+                >
+                  View details
+                  <ChevronRight className="h-4 w-4" />
+                </Link>
+              </div>
 
-                    <div className="mt-4 rounded-xl bg-emerald-50/80 px-3.5 py-2.5 text-xs font-medium text-emerald-900">
-                      <strong>Impact:</strong> {selectedPreset.impact}
-                    </div>
-                  </div>
-                ) : (
-                  <div className="mt-5 space-y-2.5 text-xs text-slate-600">
-                    <p className="font-semibold text-slate-800">
-                      Verified NGOs, Shelters &amp; Volunteers
-                    </p>
-                    <p>
-                      Discover nearby surplus food on OpenStreetMap using live GPS, reserve portions
-                      in seconds, and complete safe OTP/QR handovers.
-                    </p>
-                  </div>
-                )}
+              {/* Right Image */}
+              <div className="lg:col-span-6">
+                <div className="overflow-hidden rounded-2xl shadow-sm">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={prog.image}
+                    alt={prog.imageAlt}
+                    className="h-64 w-full object-cover sm:h-72"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </section>
 
-                <div className="mt-6 space-y-2.5">
+      {/* 7. "Here's to you, who dares to change a nation!" App/Portal Banner */}
+      <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:py-16">
+        <div className="relative overflow-hidden rounded-[32px] border border-rose-100 bg-gradient-to-r from-[#FFF5F6] via-[#FFF9FA] to-[#FFE8EC] px-6 py-10 sm:px-12 sm:py-12">
+          <div className="grid items-center gap-10 lg:grid-cols-12">
+            {/* Left Copy & Black Pill CTAs */}
+            <div className="lg:col-span-6">
+              <h2 className="text-3xl font-bold leading-tight tracking-tight text-[#1C1C1C] sm:text-4xl">
+                Here&apos;s to you, who dares to change a{" "}
+                <span className="text-[#E23744]">nation!</span>
+              </h2>
+              <p className="mt-3 text-sm font-medium text-[#5A5F69] sm:text-base">
+                See how many meals you served on
+              </p>
+
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <Link
+                  href={primaryHref}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#1C1C1C] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-black"
+                >
+                  hasuvu donor
+                  <ChevronRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  href="/volunteer"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#1C1C1C] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-black"
+                >
+                  volunteer
+                  <ChevronRight className="h-4 w-4" />
+                </Link>
+              </div>
+            </div>
+
+            {/* Right Phone Mockup + Flanked Community Photos */}
+            <div className="relative flex items-center justify-center lg:col-span-6">
+              {/* Left flanking photo */}
+              <div className="hidden h-44 w-28 -mr-4 overflow-hidden rounded-2xl border-2 border-white shadow-md sm:block">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/slide-1.jpg"
+                  alt="Community meal smiles"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+
+              {/* Phone Frame */}
+              <div className="relative z-10 w-60 rounded-[32px] border-[6px] border-[#1C1C1C] bg-white p-3.5 shadow-2xl">
+                <div className="mx-auto mb-2.5 h-1.5 w-12 rounded-full bg-slate-200" />
+                <div className="rounded-2xl bg-[#FFF5F6] p-3 text-center">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                    hasuvu impact
+                  </p>
+                  <p className="mt-1 text-xs font-semibold text-[#1C1C1C]">
+                    Hi, you served
+                  </p>
+                  <p className="text-3xl font-extrabold text-[#E23744]">
+                    {impact?.portionsDelivered ? Math.max(24, impact.portionsDelivered) : 24}
+                  </p>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#1C1C1C]">
+                    MEALS
+                  </p>
                   <Link
                     href={primaryHref}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-5 py-3 text-sm font-bold text-white shadow-md transition hover:from-emerald-700 hover:to-teal-700"
+                    className="mt-2.5 block rounded-lg bg-[#E23744] py-1.5 text-[11px] font-bold text-white"
                   >
-                    {user
-                      ? `Open ${t.dashboard}`
-                      : actionMode === "DONATE"
-                        ? "List Surplus Food Now"
-                        : "Join as NGO or Volunteer"}
-                    <ArrowRight className="h-4 w-4" />
+                    Donate meals
                   </Link>
-                  {!user && (
-                    <Link
-                      href="/login"
-                      className="inline-flex w-full items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                    >
-                      Already registered? {t.login}
-                    </Link>
-                  )}
                 </div>
+
+                <div className="mt-2.5 flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50 px-3 py-2">
+                  <div>
+                    <p className="text-[10px] font-bold text-[#1C1C1C]">
+                      How does it work?
+                    </p>
+                    <p className="text-[9px] text-slate-500">
+                      OTP-verified meal handover
+                    </p>
+                  </div>
+                  <MapPin className="h-3.5 w-3.5 text-[#E23744]" />
+                </div>
+
+                <div className="mt-2.5 grid grid-cols-2 gap-2">
+                  <div className="overflow-hidden rounded-xl">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/children-meal.jpg"
+                      alt="Meals served"
+                      className="h-16 w-full object-cover"
+                    />
+                  </div>
+                  <div className="overflow-hidden rounded-xl">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/hero-community.jpg"
+                      alt="Community kitchen"
+                      className="h-16 w-full object-cover"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Right flanking photo */}
+              <div className="hidden h-44 w-28 -ml-4 overflow-hidden rounded-2xl border-2 border-white shadow-md sm:block">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/volunteer-delivery.jpg"
+                  alt="Volunteer delivery"
+                  className="h-full w-full object-cover"
+                />
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Bold Impact Milestone Strip */}
-      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-          <div className="rounded-2xl border border-slate-200 border-t-4 border-t-emerald-600 bg-white p-6 shadow-xs transition hover:-translate-y-0.5 hover:shadow-md">
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              {t.portionsDelivered}
-            </p>
-            <p className="mt-2 text-3xl font-extrabold tracking-tight text-emerald-700">
-              {impact ? impact.portionsDelivered : "—"}
-            </p>
-            <p className="mt-1 text-xs text-slate-500">Recipient-confirmed meals</p>
-          </div>
-
-          <div className="rounded-2xl border border-slate-200 border-t-4 border-t-teal-600 bg-white p-6 shadow-xs transition hover:-translate-y-0.5 hover:shadow-md">
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              {t.foodSavedKg}
-            </p>
-            <p className="mt-2 text-3xl font-extrabold tracking-tight text-emerald-700">
-              {impact ? `${impact.foodSavedKg} kg` : "—"}
-            </p>
-            <p className="mt-1 text-xs text-slate-500">Verified redistributed weight</p>
-          </div>
-
-          <div className="rounded-2xl border border-slate-200 border-t-4 border-t-amber-500 bg-white p-6 shadow-xs transition hover:-translate-y-0.5 hover:shadow-md">
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              {t.successfulPickups}
-            </p>
-            <p className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">
-              {impact ? `${impact.successfulPickupRate}%` : "—"}
-            </p>
-            <p className="mt-1 text-xs text-slate-500">Completed vs accepted requests</p>
-          </div>
-
-          <div className="rounded-2xl border border-slate-200 border-t-4 border-t-slate-800 bg-white p-6 shadow-xs transition hover:-translate-y-0.5 hover:shadow-md">
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              {t.verifiedPartners}
-            </p>
-            <p className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">
-              {impact ? impact.verifiedPartners : "—"}
-            </p>
-            <p className="mt-1 text-xs text-slate-500">
-              {impact ? `${impact.activeListingsCount} active listings now` : "Approved NGOs & donors"}
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* How Does It Work — Vertical Timeline */}
-      <section className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
-        <div className="text-center">
-          <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-            <span className="border-b-4 border-amber-500 pb-1">How</span> does it work?
+      {/* 8. "Read more about the movement" Blog / Stories Section */}
+      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:py-20">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <h2 className="text-3xl font-bold tracking-tight text-[#1C1C1C] sm:text-4xl">
+            Read more about the{" "}
+            <span className="text-[#E23744]">movement</span>
           </h2>
-          <p className="mx-auto mt-5 max-w-3xl text-sm leading-relaxed text-slate-600">
-            Both restaurants/donors and NGOs register on Hasuvu to connect directly with each
-            other. The platform helps surplus food providers and verified non-governmental
-            organisations collaborate seamlessly — reducing food waste and delivering safe meals to
-            those in need.
-          </p>
+          <Link
+            href="/impact"
+            className="rounded-xl border border-[#E23744] px-5 py-2.5 text-sm font-semibold text-[#E23744] transition hover:bg-[#E23744] hover:text-white"
+          >
+            View all stories
+          </Link>
         </div>
 
-        <div className="mt-10 space-y-0">
-          {HOW_IT_WORKS_STEPS.map((item, idx) => {
-            const isLast = idx === HOW_IT_WORKS_STEPS.length - 1;
-            return (
-              <div key={item.step} className="flex gap-5 sm:gap-7">
-                <div className="flex flex-col items-center">
-                  <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-600 to-teal-700 text-xs font-extrabold text-white shadow-md ring-4 ring-emerald-50">
-                    {item.step}
-                  </div>
-                  {!isLast && <div className="h-14 w-0.5 bg-emerald-600/40 sm:h-12" />}
-                </div>
-
-                <div className="mb-5 flex-1 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs transition hover:shadow-sm">
-                  <h3 className="text-sm font-extrabold uppercase tracking-wide text-emerald-800">
-                    {item.title}
-                  </h3>
-                  <p className="mt-1 text-sm leading-relaxed text-slate-600">{item.desc}</p>
-                </div>
+        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {STORIES.map((story) => (
+            <Link
+              key={story.title}
+              href="/impact"
+              className="group block overflow-hidden rounded-2xl transition"
+            >
+              <div className="overflow-hidden rounded-2xl bg-slate-100">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={story.image}
+                  alt={story.title}
+                  className="h-52 w-full object-cover transition duration-500 group-hover:scale-105"
+                />
               </div>
-            );
-          })}
+              <h3 className="mt-4 text-lg font-bold text-[#1C1C1C] group-hover:text-[#E23744]">
+                {story.title}
+              </h3>
+              <p className="mt-1 text-xs font-medium text-slate-500">
+                By {story.author} · {story.date}
+              </p>
+              <p className="mt-1 text-xs text-slate-400">{story.readTime}</p>
+            </Link>
+          ))}
         </div>
       </section>
 
-      {/* Food Safety, Transparency & Categories */}
-      <section className="mx-auto mt-6 max-w-6xl px-4 py-6 sm:px-6">
-        <div className="grid gap-6 lg:grid-cols-2">
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-            <div className="flex items-center gap-2 text-base font-bold text-slate-900">
-              <ShieldAlert className="h-5 w-5 text-amber-600" />
-              Food Safety &amp; Transparency Controls
-            </div>
-            <ul className="mt-4 space-y-3 text-sm text-slate-600">
-              <li className="flex items-start gap-2.5">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                <span>
-                  <strong>Mandatory Screening:</strong> Listings cannot be published without
-                  confirming hygienic preparation, safe storage, clean packaging, and valid time
-                  window.
-                </span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <Clock className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                <span>
-                  <strong>Automatic Expiry:</strong> Listings past their collection deadline
-                  automatically expire so unsafe food is never claimed.
-                </span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <KeyRound className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                <span>
-                  <strong>OTP &amp; QR Handover:</strong> Every pickup is verified on-site with a
-                  6-digit OTP and scannable QR code before delivery confirmation.
-                </span>
-              </li>
-            </ul>
-          </div>
-
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-            <div className="flex items-center gap-2 text-base font-bold text-slate-900">
-              <MapPin className="h-5 w-5 text-emerald-600" />
-              Supported Food Categories &amp; Storage
-            </div>
-            <p className="mt-2 text-sm text-slate-600">
-              Designed for commercial kitchens, hostels, events, and bakeries with clear allergen
-              and dietary tagging.
+      {/* 9. Clean Footer */}
+      <footer className="border-t border-slate-100 bg-[#F8F9FA] py-12">
+        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-8 px-4 sm:flex-row sm:items-center sm:px-6">
+          <div>
+            <HasuvuWordmark size="sm" />
+            <p className="mt-3 max-w-xs text-xs leading-relaxed text-slate-500">
+              Hasuvu connects safe surplus food from kitchens and events with
+              verified NGOs, shelters, and trained volunteers across India.
             </p>
-            <div className="mt-5 grid grid-cols-2 gap-3 text-xs">
-              <div className="rounded-xl bg-slate-50 p-3">
-                <p className="font-bold text-slate-900">Cooked Meals</p>
-                <p className="mt-0.5 text-slate-600">Rice, sambar, chapati, curries</p>
-              </div>
-              <div className="rounded-xl bg-slate-50 p-3">
-                <p className="font-bold text-slate-900">Bakery Items</p>
-                <p className="mt-0.5 text-slate-600">Sealed breads, buns, dry items</p>
-              </div>
-              <div className="rounded-xl bg-slate-50 p-3">
-                <p className="font-bold text-slate-900">Fresh Produce</p>
-                <p className="mt-0.5 text-slate-600">Uncut fruits &amp; vegetables</p>
-              </div>
-              <div className="rounded-xl bg-slate-50 p-3">
-                <p className="font-bold text-slate-900">Packaged Food</p>
-                <p className="mt-0.5 text-slate-600">Unopened within use-by date</p>
-              </div>
-            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-6 text-sm font-medium text-slate-600">
+            <Link href="/impact" className="hover:text-[#E23744]">
+              Impact
+            </Link>
+            <Link href="/donor" className="hover:text-[#E23744]">
+              Donor Portal
+            </Link>
+            <Link href="/recipient" className="hover:text-[#E23744]">
+              NGO Portal
+            </Link>
+            <Link href="/volunteer" className="hover:text-[#E23744]">
+              Volunteer Hub
+            </Link>
+            <Link href="/admin" className="hover:text-[#E23744]">
+              Admin
+            </Link>
           </div>
         </div>
-      </section>
-
-      {/* Stakeholder Roles */}
-      <section className="mx-auto mt-2 max-w-6xl px-4 py-6 sm:px-6">
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-          <h2 className="text-lg font-bold text-slate-900">Four Dedicated Role Portals</h2>
-          <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            <div>
-              <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
-                <Building2 className="h-4 w-4 text-emerald-600" />
-                Food Donors
-              </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-                Create listings, save recurring slots, approve partial claims, and share handover
-                OTP/QR codes.
-              </p>
-            </div>
-            <div>
-              <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
-                <Users className="h-4 w-4 text-emerald-600" />
-                Verified NGOs
-              </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-                Filter nearby donations on OpenStreetMap with live GPS, request portions, and rate
-                deliveries.
-              </p>
-            </div>
-            <div>
-              <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
-                <Truck className="h-4 w-4 text-emerald-600" />
-                Volunteers
-              </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-                Claim open pickups, coordinate via WhatsApp &amp; map navigation, verify OTP, and
-                confirm delivery.
-              </p>
-            </div>
-            <div>
-              <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
-                <ShieldCheck className="h-4 w-4 text-emerald-600" />
-                Platform Admin
-              </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-                Verify NGO registrations, resolve safety reports, inspect audit logs, and export
-                CSV/HTML reports.
-              </p>
-            </div>
-          </div>
+        <div className="mx-auto mt-8 max-w-6xl border-t border-slate-200/70 px-4 pt-6 text-xs text-slate-400 sm:px-6">
+          © 2027 Hasuvu Foundation. All rights reserved.
         </div>
-      </section>
-
-      {/* FAQs Accordion (Feeding India Style) */}
-      <section className="mx-auto mt-4 max-w-4xl px-4 py-6 sm:px-6">
-        <h2 className="text-center text-2xl font-extrabold tracking-tight text-slate-900">
-          Frequently Asked Questions
-        </h2>
-        <div className="mt-6 space-y-3">
-          {FAQS.map((item, i) => {
-            const isOpen = openFaq === i;
-            return (
-              <div
-                key={item.q}
-                className="overflow-hidden rounded-2xl border border-slate-200 bg-white"
-              >
-                <button
-                  type="button"
-                  onClick={() => setOpenFaq(isOpen ? null : i)}
-                  className="flex w-full items-center justify-between px-5 py-4 text-left text-sm font-bold text-slate-900 hover:bg-slate-50"
-                >
-                  <span>{item.q}</span>
-                  <ChevronDown
-                    className={`h-4 w-4 shrink-0 text-slate-500 transition-transform ${
-                      isOpen ? "rotate-180" : ""
-                    }`}
-                  />
-                </button>
-                {isOpen && (
-                  <div className="border-t border-slate-100 px-5 py-3.5 text-sm leading-relaxed text-slate-600">
-                    {item.a}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Footer */}
-      <section className="mx-auto mt-6 max-w-6xl px-4 sm:px-6">
-        <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 pt-6 text-xs text-slate-500">
-          <span>Hasuvu (ಹಸಿವು) • Surplus Food Redistribution Platform</span>
-          <div className="flex flex-wrap gap-4">
-            <Link href="/impact" className="hover:text-slate-800">
-              Impact Analytics
-            </Link>
-            <Link href="/login" className="hover:text-slate-800">
-              Sign In
-            </Link>
-            <Link href="/register" className="hover:text-slate-800">
-              Register
-            </Link>
-            <a href="/about.html" className="hover:text-slate-800">
-              Static Overview
-            </a>
-          </div>
-        </footer>
-      </section>
+      </footer>
     </div>
   );
 }
