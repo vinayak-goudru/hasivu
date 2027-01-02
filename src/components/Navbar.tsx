@@ -40,16 +40,17 @@ export function HasuvuWordmark({ size = "sm" }: { size?: "sm" | "lg" }) {
           isLg ? "text-4xl sm:text-5xl" : "text-xl sm:text-2xl"
         }`}
       >
-        hasiv
+        has
         <span className="relative inline-block">
-          u
+          ı
           <span
             aria-hidden="true"
             className={`absolute left-1/2 -translate-x-1/2 rounded-full bg-[#E23744] ${
-              isLg ? "-top-1 h-2.5 w-2.5" : "-top-0.5 h-1.5 w-1.5"
+              isLg ? "top-0.5 h-2.5 w-2.5 sm:top-1" : "top-0.5 h-1.5 w-1.5"
             }`}
           />
         </span>
+        vu
       </span>
       <span
         className={`font-bold uppercase tracking-[0.18em] text-[#1C1C1C]/80 dark:text-slate-300 ${
